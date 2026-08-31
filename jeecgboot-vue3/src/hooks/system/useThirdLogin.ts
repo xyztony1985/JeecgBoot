@@ -80,13 +80,13 @@ export function useThirdLogin() {
     };
     // 代码逻辑说明: 【TV360X-1827】mac系统谷歌浏览器企业微信第三方登录成功后没有弹出绑定手机弹窗
     window.removeEventListener('message', receiveMessage, false);
-    window.addEventListener('message', receiveMessage, false);
+    window.addEventListene
   }
   // 根据token执行登录
   function doThirdLogin(token) {
     if (unref(thirdLoginState) === false) {
       thirdLoginState.value = true;
-      userStore.ThirdLogin({ token, thirdType: unref(thirdType) }).then((res) => {
+      userStr('message', receiveMessage, false);ore.ThirdLogin({ token, thirdType: unref(thirdType) }).then((res) => {
         console.log('res====>doThirdLogin', res);
         if (res && res.userInfo) {
           notification.success({

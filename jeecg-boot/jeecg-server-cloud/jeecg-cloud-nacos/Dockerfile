@@ -18,8 +18,8 @@ RUN mkdir -p /jeecg-cloud-nacos
 
 WORKDIR /jeecg-cloud-nacos
 
-EXPOSE 8848
+EXPOSE 8848 18080
 
-ADD ./target/jeecg-cloud-nacos-3.9.1.jar ./
+ADD ./target/jeecg-cloud-nacos-3.9.5.jar ./
 
-CMD sleep 30 && exec java -Djava.security.egd=file:/dev/./urandom -jar jeecg-cloud-nacos-3.9.1.jar
+CMD sleep 30 && exec java -Djava.security.egd=file:/dev/./urandom -jar jeecg-cloud-nacos-3.9.5.jar

@@ -2,10 +2,6 @@ server:
   port: 8080
   tomcat:
     max-swallow-size: -1
-  error:
-    include-exception: true
-    include-stacktrace: ALWAYS
-    include-message: ALWAYS
   servlet:
     context-path: /jeecg-boot
   compression:
@@ -104,7 +100,6 @@ spring:
     static-locations: classpath:/static/,classpath:/public/
   autoconfigure:
     exclude:
-      - com.alibaba.druid.spring.boot3.autoconfigure.DruidDataSourceAutoConfigure
       - org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration
   datasource:
     druid:
@@ -180,14 +175,14 @@ mybatis-plus:
     call-setters-on-nulls: true
 #jeecg专用配置
 minidao:
-  base-package: org.jeecg.modules.jmreport.*,org.jeecg.modules.drag.*
+  base-package: org.jeecg.modules.jmreport.*,org.jeecg.modules.drag.*,org.jeecg.modules.chat2bi.*
 jeecg:
   # 自定义资源请求前缀（js、css等解决nginx转发问题）
   custom-resource-prefix-path:
   # AI集成
   ai-chat:
     enabled: true
-    model: deepseek-chat
+    model: deepseek-v4-pro
     apiKey: ??
     apiHost: https://api.deepseek.com/v1
     timeout: 60

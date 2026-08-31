@@ -12,6 +12,7 @@
 *.iws
 *.ipr
 out/
+.playwright-mcp
 
 # Eclipse
 .classpath
@@ -38,6 +39,7 @@ logs/
 # Node (frontend artifacts if any)
 node_modules/
 dist/
+mock/
 
 # Docker volumes / data
 docker/data/

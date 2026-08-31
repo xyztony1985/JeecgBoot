@@ -14,6 +14,11 @@
     import { propTypes } from '/@/utils/propTypes';
     import { Form } from 'ant-design-vue';
     import dayjs from 'dayjs';
+    import isoWeek from 'dayjs/plugin/isoWeek';
+    import quarterOfYear from 'dayjs/plugin/quarterOfYear';
+
+    dayjs.extend(isoWeek);
+    dayjs.extend(quarterOfYear);
 
     const placeholder = ['开始日期', '结束日期']
     /**
@@ -25,6 +30,9 @@
             value: propTypes.string.def(''),
             datetime: propTypes.bool.def(false),
             placeholder: propTypes.string.def(''),
+            picker: propTypes.string.def('date'),
+            format: propTypes.string.def(''),
+            valueFormat: propTypes.string.def(''),
         },
         emits:['change', 'update:value'],
         setup(props, {emit}){
@@ -32,6 +40,9 @@
             const formItemContext = Form.useInjectFormItemContext();
 
             const valueFormat = computed(()=>{
+                if(props.valueFormat){
+                    return props.valueFormat
+                }
                 if(props.datetime === true){
                     return 'YYYY-MM-DD HH:mm:ss'
                 }else{
