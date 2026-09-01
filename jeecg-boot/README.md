@@ -45,7 +45,7 @@
 - 安装依赖
 
   ```bash
-  mvn clean install -Dmaven.test.skip=true
+  mvn clean install -DskipTests
   ```
 
 - 启动项目
@@ -54,7 +54,7 @@
   # 启动类
   # jeecg-module-system/jeecg-system-start/src/main/java/org/jeecg/JeecgSystemApplication.java
 
-  cd /d jeecg-module-system\jeecg-system-start
+  cd jeecg-module-system\jeecg-system-start
   mvn spring-boot:run
   ```
 

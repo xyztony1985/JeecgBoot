@@ -57,12 +57,13 @@ export function useThirdLogin() {
           bindingPhoneModal.value = true;
           let strings = token.split(',');
           thirdUserUuid.value = strings[1];
-        } else if (token.includes('[tea-sdk]ready')) {
-          // 飞书登录，会先返回这个 data，这里不做处理
+        } else if (token.split('.').length === 3) {
+          // JWT 格式校验：必须包含两个 '.'，过滤飞书 SDK 等第三方 postMessage（如 [tea-sdk]ready）
+          doThirdLogin(token);
         } else if (token.trim() === ''){
           createMessage.warning('登录失败：第三方回调 token 为空，请检查');
         } else {
-          doThirdLogin(token);
+          createMessage.warning(`登录失败：无法识别的 token: ${token}`);
         }
       } else if (typeof token === 'object') {
         //对象类型 说明需要提示是否绑定现有账号
@@ -80,13 +81,13 @@ export function useThirdLogin() {
     };
     // 代码逻辑说明: 【TV360X-1827】mac系统谷歌浏览器企业微信第三方登录成功后没有弹出绑定手机弹窗
     window.removeEventListener('message', receiveMessage, false);
-    window.addEventListene
+    window.addEventListener('message', receiveMessage, false);
   }
   // 根据token执行登录
   function doThirdLogin(token) {
     if (unref(thirdLoginState) === false) {
       thirdLoginState.value = true;
-      userStr('message', receiveMessage, false);ore.ThirdLogin({ token, thirdType: unref(thirdType) }).then((res) => {
+      userStore.ThirdLogin({ token, thirdType: unref(thirdType) }).then((res) => {
         console.log('res====>doThirdLogin', res);
         if (res && res.userInfo) {
           notification.success({

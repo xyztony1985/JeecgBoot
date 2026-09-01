@@ -79,7 +79,7 @@
 		<java-jwt.version>4.5.0</java-jwt.version>
 		<codegenerate.version>1.6.0</codegenerate.version>
 		<minio.version>9.0.3</minio.version>
-		<justauth-spring-boot-starter.version>1.4.0</justauth-spring-boot-starter.version>
+		<justauth-spring-boot-starter.version>1.4.1</justauth-spring-boot-starter.version>
 		<dom4j.version>1.6.1</dom4j.version>
 		<qiniu-java-sdk.version>7.4.0</qiniu-java-sdk.version>
 		<jedis.version>7.1.0</jedis.version>
