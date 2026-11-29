@@ -11,7 +11,6 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.autoconfigure.mongo.MongoAutoConfiguration;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 import org.springframework.cloud.openfeign.EnableFeignClients;
@@ -27,13 +26,13 @@ import java.net.UnknownHostException;
  * 微服务启动类（采用此类启动项目为微服务模式）
  * 特别提醒:
  * 1、需要先初始化Nacos的数据库脚本，db/tables_nacos.sql
- * 2.需要集成mogodb请删除 exclude={MongoAutoConfiguration.class}
+ * 2.集成 MongoDB 时按需要引入对应 starter
  * 
  * @author jeecg
  * @date: 2022/4/21 10:55
  */
 @Slf4j
-@SpringBootApplication(exclude = { MongoAutoConfiguration.class })
+@SpringBootApplication
 @EnableFeignClients(basePackages = { "org.jeecg", "com.cssz" })
 @EnableScheduling
 @ImportAutoConfiguration(JustAuthAutoConfiguration.class)  // spring boot 3.x justauth 兼容性处理

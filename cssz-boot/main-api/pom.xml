@@ -11,10 +11,10 @@
         <relativePath>../parent/pom.xml</relativePath>
     </parent>
 
-    <artifactId>cssz-boot-system</artifactId>
+    <artifactId>cssz-boot-main-api</artifactId>
 
-    <name>CSSZ System</name>
-    <description>CSSZ System - 独立的系统管理模块</description>
+    <name>CSSZ Main API</name>
+    <description>CSSZ Main API - 独立的系统管理模块</description>
 
     <dependencies>
         <!-- ==================== CSSZ Base (包含 jeecg-boot-base-core 及常用依赖) ==================== -->
@@ -60,11 +60,11 @@
         </dependency>
         <dependency>
             <groupId>org.jeecgframework.jimureport</groupId>
-            <artifactId>jimureport-spring-boot3-starter</artifactId>
+            <artifactId>jimureport-spring-boot4-starter</artifactId>
         </dependency>
         <dependency>
             <groupId>org.jeecgframework.jimureport</groupId>
-            <artifactId>jimubi-spring-boot3-starter</artifactId>
+            <artifactId>jimubi-spring-boot4-starter</artifactId>
         </dependency>
 
     </dependencies>

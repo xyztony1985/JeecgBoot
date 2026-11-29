@@ -1,5 +1,7 @@
 server:
   port: 7001
+  servlet:
+    context-path: /
 
 spring:
   main:
@@ -26,6 +28,7 @@ spring:
         password: @config.password@
   config:
     import:
+      - optional:classpath:config/infra.yml
       - optional:classpath:config/application-liteflow.yml
       - optional:nacos:jeecg.yaml
       - optional:nacos:jeecg-@profile.name@.yaml

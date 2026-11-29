@@ -11,10 +11,10 @@
         <relativePath>../parent/pom.xml</relativePath>
     </parent>
 
-    <artifactId>cssz-boot-demo</artifactId>
+    <artifactId>cssz-boot-sub-api</artifactId>
 
-    <name>CSSZ Demo</name>
-    <description>CSSZ Demo - 子应用示例</description>
+    <name>CSSZ Sub API</name>
+    <description>CSSZ Sub API - 子应用示例</description>
 
     <dependencies>
         <!-- ==================== CSSZ Base (包含 jeecg-boot-base-core 及常用依赖) ==================== -->

@@ -8,7 +8,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.autoconfigure.mongo.MongoAutoConfiguration;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 import org.springframework.cloud.openfeign.EnableFeignClients;
@@ -24,10 +23,8 @@ import java.net.UnknownHostException;
  * 微服务启动类
  */
 @Slf4j
-@SpringBootApplication(exclude = { 
-    MongoAutoConfiguration.class,
-    org.jeecgframework.minidao.auto.MinidaoAutoConfiguration.class,
-    org.springframework.boot.autoconfigure.quartz.QuartzAutoConfiguration.class
+@SpringBootApplication(exclude = {
+    org.jeecgframework.minidao.auto.MinidaoAutoConfiguration.class
 })
 @ComponentScan(excludeFilters = {
     @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = {

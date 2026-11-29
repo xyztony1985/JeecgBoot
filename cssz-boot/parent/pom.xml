@@ -8,7 +8,7 @@
     <parent>
         <groupId>org.jeecgframework.boot3</groupId>
         <artifactId>jeecg-boot-parent</artifactId>
-        <version>3.9.1</version>
+        <version>3.9.6</version>
     </parent>
 
     <groupId>com.cssz.boot</groupId>
