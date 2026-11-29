@@ -189,6 +189,49 @@
       if (sortableInstance) {
         sortableInstance.destroy();
         sortableInstance = null;
+  /**
+   * 编辑
+   */
+  function handleEdit(record) {
+    openModal(true, {
+      record,
+      isUpdate: true,
+    });
+  }
+
+  /**
+   * 删除
+   */
+  async function handleDelete(record) {
+    await deleteItem({ id: record.id }, () => {
+      reload();
+      doRefreshDictCache();
+    });
+  }
+
+  /**
+   * 字典项新增/编辑成功：刷新列表 + 同步刷新字典缓存
+   */
+  async function handleItemSuccess() {
+    await reload();
+    await doRefreshDictCache();
+  }
+
+  /**
+   * 刷新字典缓存（后端缓存 + 前端 store + 本地缓存）
+   */
+  async function doRefreshDictCache() {
+    try {
+      const result = await refreshCache();
+      if (result && result.success) {
+        const res = await queryAllDictItems();
+        removeAuthCache(DB_DICT_DATA_KEY);
+        // 代码逻辑说明: 【QQYUN-6417】生产环境字典慢的问题
+        const userStore = useUserStore();
+        userStore.setAllDictItems(res.result);
+        //createMessage.success('刷新字典缓存成功！');
+      } else {
+       // createMessage.error('刷新字典缓存失败！');
       }
 
       // 创建新实例

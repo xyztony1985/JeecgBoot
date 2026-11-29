@@ -19,6 +19,12 @@ services:
       --default-authentication-plugin=caching_sha2_password
     ports:
       - 13306:3306
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h127.0.0.1 -uroot -proot --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
     networks:
       - jeecg-boot
 
@@ -29,6 +35,11 @@ services:
     restart: always
     hostname: jeecg-boot-redis
     container_name: jeecg-boot-redis
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
     networks:
       - jeecg-boot
 
@@ -39,6 +50,10 @@ services:
        - 9080:9080
      container_name: jeecg-boot-xxljob
      hostname: jeecg-boot-xxljob
+     # xxl_job调度表存在mysql中（db/tables_xxl_job.sql），需等mysql就绪
+     depends_on:
+       jeecg-boot-mysql:
+         condition: service_healthy
      networks:
        - jeecg-boot
        
@@ -50,15 +65,26 @@ services:
       - 8848:8848
       - 18080:18080
     container_name: jeecg-boot-nacos
+    # nacos配置库存在外部mysql中（db/tables_nacos.sql），需等mysql就绪
     depends_on:
-      - jeecg-boot-mysql
+      jeecg-boot-mysql:
+        condition: service_healthy
     hostname: jeecg-boot-nacos
+    # 镜像内无curl，用sh内建/dev/tcp探测8848端口
+    healthcheck:
+      test: ["CMD-SHELL", "(echo > /dev/tcp/127.0.0.1/8848) 2>/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
     networks:
       - jeecg-boot
 
   jeecg-boot-system:
     depends_on:
-      - jeecg-boot-nacos
+      # 等nacos就绪后再启动应用（应用Dockerfile已去掉sleep，直接启动）
+      jeecg-boot-nacos:
+        condition: service_healthy
     build:
       context: ./jeecg-boot/jeecg-server-cloud/jeecg-system-cloud-start
     container_name: jeecg-system-cloud-start
@@ -72,7 +98,9 @@ services:
 
   jeecg-boot-demo:
     depends_on:
-      - jeecg-boot-nacos
+      # 等nacos就绪后再启动应用（应用Dockerfile已去掉sleep，直接启动）
+      jeecg-boot-nacos:
+        condition: service_healthy
     build:
       context: ./jeecg-boot/jeecg-server-cloud/jeecg-demo-cloud-start
     container_name: jeecg-demo-start
@@ -106,7 +134,7 @@ services:
           sleep 5;
         done;
         echo 'jeecg-system is registered, starting gateway.';
-        exec java -Djava.security.egd=file:/dev/./urandom -jar jeecg-cloud-gateway-3.9.5.jar
+        exec java -Djava.security.egd=file:/dev/./urandom -jar jeecg-cloud-gateway-3.9.6.jar
     networks:
       - jeecg-boot
 

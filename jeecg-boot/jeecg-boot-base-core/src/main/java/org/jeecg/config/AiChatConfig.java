@@ -1,7 +1,6 @@
 package org.jeecg.config;
 
 import lombok.Data;
-import org.jeecg.ai.factory.AiModelFactory;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
@@ -49,6 +48,29 @@ public class AiChatConfig {
      */
     private ModelConfig aiModelEmbed = new ModelConfig();
 
+	/**
+	 * AI 聊天助手访问限流配置
+	 */
+	private RateLimitConfig rateLimit = new RateLimitConfig();
+
+	/**
+	 * AI 聊天助手访问限流参数
+	 *
+	 * @author scott
+	 * @since 2026-09-01 issues/9871 AI聊天助手访问限流配置优化
+	 */
+	@Data
+	public static class RateLimitConfig {
+		/** 每会话每分钟最多发送消息次数，为空或小于等于 0 时不限制 */
+		private Integer sendPerSessionPerMinute;
+
+		/** 每 IP 每分钟最多发送消息次数，为空或小于等于 0 时不限制 */
+		private Integer sendPerIpPerMinute;
+
+		/** 每会话每小时最多上传文件次数，为空或小于等于 0 时不限制 */
+		private Integer uploadPerSessionPerHour;
+	}
+
     @Data
     public static class ModelConfig {
         /**
@@ -71,7 +93,7 @@ public class AiChatConfig {
         /**
          * 供应商
          */
-        private String provider = AiModelFactory.AIMODEL_TYPE_QWEN;
+        private String provider = "QWEN"; //AiModelFactory.AIMODEL_TYPE_QWEN
     }
 
     @Data
