@@ -336,7 +336,7 @@ async function transformWebContent(content, relPath, config) {
 }
 
 async function copyBackend(targetDir, config) {
-  const apiDir = path.join(targetDir, 'api');
+  const apiDir = path.join(targetDir, 'main-api');
   const transformOptions = {
     transformContent: async (content, relPath) => transformApiContent(content, path.join('src', relPath), config),
   };
@@ -361,7 +361,7 @@ async function copyDb(targetDir) {
 }
 
 async function copyWeb(targetDir, config) {
-  await copyTree(WEB_SRC, path.join(targetDir, 'web'), {
+  await copyTree(WEB_SRC, path.join(targetDir, 'main-web'), {
     transformContent: async (content, relPath) => transformWebContent(content, relPath, config),
   });
 }
@@ -374,9 +374,9 @@ function buildReadme(config) {
 
 ## 目录结构
 
-- \`api/\`：单模块后端工程，主体为 \`jeecg-system-biz\` 展开，并合入 \`cssz-boot/main-api\` 启动骨架（微服务）。
+- \`main-api/\`：单模块后端工程，主体为 \`jeecg-system-biz\` 展开，并合入 \`cssz-boot/main-api\` 启动骨架（微服务）。
 - \`db/\`：数据库脚本。
-- \`web/\`：前端 Vue3 + Vite 工程。
+- \`main-web/\`：前端 Vue3 + Vite 工程。
 - \`AGENTS.md\`：项目协作约束。
 
 ## 后端启动
@@ -384,17 +384,19 @@ function buildReadme(config) {
 环境要求：JDK 17+、Maven 3.8+。
 
 \`\`\`bash
-cd api
+cd main-api
 mvn clean package -DskipTests
-java "-Dfile.encoding=utf-8" -jar target/${jarName}
+java "-Dfile.encoding=utf-8" -jar target/${jarName} --spring.cloud.nacos.config.enabled=false --spring.cloud.nacos.discovery.enabled=false --jeecg.xxljob.enabled=false
 \`\`\`
+
+本地默认无 Nacos、xxl-job 服务，启动命令显式关闭两者。若 7001 端口被占用，可追加 \`--server.port=7002\` 换端口；命令写为单行以兼容 PowerShell。
 
 配置位置：
 
-- Nacos 连接与开关：\`api/src/main/resources/application.yml\`。
-- 开发环境数据库与 Redis：\`api/src/main/resources/config/infra.yml\`。
+- Nacos 连接与开关：\`main-api/src/main/resources/application.yml\`。
+- 开发环境数据库与 Redis：\`main-api/src/main/resources/config/infra.yml\`。
 - 公共基础包：\`com.cssz.boot:cssz-boot-base:${CSSZ_BASE_VERSION}\`，作为外部 Maven 依赖。
-- 启动类：\`api/src/main/java/org/jeecg/\`。
+- 启动类：\`main-api/src/main/java/org/jeecg/\`。
 - Jeecg 源码包名保持 \`org.jeecg\`，不提供包名替换；新增公司功能使用公司自己的包。
 - 数据库脚本：\`db/\`。
 - 业务配置：Nacos 中的 \`${config.projectKey}-system\`。
@@ -404,7 +406,7 @@ java "-Dfile.encoding=utf-8" -jar target/${jarName}
 环境要求：Node.js 18+ 或 20+、pnpm。
 
 \`\`\`bash
-cd web
+cd main-web
 pnpm install
 pnpm dev
 \`\`\`
@@ -432,9 +434,9 @@ function buildAgents(config) {
 
 ## 项目结构
 
-- \`api/\`：单模块后端工程，主体为 \`jeecg-system-biz\` 展开，合入 \`cssz-boot/main-api\` 启动骨架，运行形态为微服务。
-- \`db/\`：数据库脚本，与 \`api/\` 平行。
-- \`web/\`：JeecgBoot Vue3 前端裁剪工程。
+- \`main-api/\`：单模块后端工程，主体为 \`jeecg-system-biz\` 展开，合入 \`cssz-boot/main-api\` 启动骨架，运行形态为微服务。
+- \`db/\`：数据库脚本，与 \`main-api/\` 平行。
+- \`main-web/\`：JeecgBoot Vue3 前端裁剪工程。
 - \`docs/\`：项目设计与规范文档；新功能必须同步更新。
 
 ## 硬性要求
@@ -447,9 +449,9 @@ function buildAgents(config) {
 ## 生成约束
 
 - 新增通用能力应先在元项目内迭代，再通过脚手架重新生成主应用；本项目不作为通用能力的源头。
-- \`api/\` 不再保留 \`jeecg-boot-base-core\`、\`jeecg-boot-module\`、\`jeecg-module-system\`、\`jeecg-server-cloud\` 等子模块目录。
+- \`main-api/\` 不再保留 \`jeecg-boot-base-core\`、\`jeecg-boot-module\`、\`jeecg-module-system\`、\`jeecg-server-cloud\` 等子模块目录。
 - 公共基础包 \`com.cssz.boot:cssz-boot-base:${CSSZ_BASE_VERSION}\` 作为外部依赖，源码不复制进本项目。
-- \`api/pom.xml\` 直接复制 \`cssz-boot/main-api/pom.xml\`，只改 artifactId、name、description，并移除本地 parent relativePath。
+- \`main-api/pom.xml\` 直接复制 \`cssz-boot/main-api/pom.xml\`，只改 artifactId、name、description，并移除本地 parent relativePath。
 - 启动骨架来自 \`cssz-boot/main-api\`；启用 Nacos、Feign 与 cloud starter。
 - Maven 坐标保持 \`org.jeecgframework.boot3\`，不要随意替换框架 groupId。
 - Jeecg 源码包保持 \`org.jeecg\`，脚手架不替换包名；新增业务功能使用公司自己的包，修改 Jeecg 功能直接在原代码中改。
@@ -460,7 +462,7 @@ function buildAgents(config) {
 ## 坑点清单
 
 - 现象：单模块 API 编译时找不到 base-core、module、airag 等内部构件。原因：这些工程不再复制进项目。解决方式：先安装 \`cssz-boot-parent\` 与 \`cssz-boot-base\` 到本地 Maven 仓库或私服。
-- 现象：只展开 \`jeecg-system-biz\` 后缺少启动类。原因：启动骨架位于 \`cssz-boot/main-api\`。解决方式：生成时把其 \`src\` 合并进 \`api/src\`。
+- 现象：只展开 \`jeecg-system-biz\` 后缺少启动类。原因：启动骨架位于 \`cssz-boot/main-api\`。解决方式：生成时把其 \`src\` 合并进 \`main-api/src\`。
 - 现象：本地启动报 Nacos 占位符未替换。原因：骨架中的 \`@config.*@\` 由脚手架写入实际值。解决方式：生成后检查 \`application.yml\`，本地无 Nacos 时通过启动参数禁用。
 - 现象：Spring Boot 4 启动时报找不到 \`MongoAutoConfiguration\`。原因：启动骨架引用了旧版自动配置类。解决方式：骨架启动类不再排除该自动配置，集成 MongoDB 时按需引入 starter。
 - 现象：启动时报 YAML mapping values are not allowed here，位置在 \`instanceId: AUTO\`。原因：\`application-dev.yml\` 中残留缩进错误的 Quartz 配置片段。解决方式：从启动骨架中删除该片段。
@@ -490,9 +492,9 @@ async function main() {
     await writeGeneratedDocs(config.outputDir, config);
     process.stdout.write(`\n生成完成：${config.outputDir}\n`);
     process.stdout.write('运行形态：microservice\n');
-    process.stdout.write(`后端：${path.join(config.outputDir, 'api')}\n`);
+    process.stdout.write(`后端：${path.join(config.outputDir, 'main-api')}\n`);
     process.stdout.write(`数据库脚本：${path.join(config.outputDir, 'db')}\n`);
-    process.stdout.write(`前端：${path.join(config.outputDir, 'web')}\n`);
+    process.stdout.write(`前端：${path.join(config.outputDir, 'main-web')}\n`);
   } finally {
     rl.close();
   }

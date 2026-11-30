@@ -6,14 +6,14 @@
 
 ```text
 <project>/
-├── api/          # 单模块微服务后端：jeecg-system-biz 展开，并合入 cssz-boot/main-api 启动骨架
-├── db/           # 数据库脚本，与 api 平行
-├── web/          # 前端工程：从 jeecgboot-vue3 复制得到
+├── main-api/     # 单模块微服务后端：jeecg-system-biz 展开，并合入 cssz-boot/main-api 启动骨架
+├── db/           # 数据库脚本，与 main-api 平行
+├── main-web/     # 前端工程：从 jeecgboot-vue3 复制得到
 ├── readme.md     # 生成项目的说明文档
 └── AGENTS.md     # 生成项目的协作约束
 ```
 
-`api/` 不是一个多模块 Maven 聚合工程。`jeecg-system-biz` 的 `src` 直接展开为 `api/src`，`cssz-boot/main-api` 的启动类、配置和资源合并进同一棵源码树。`api/pom.xml` 直接复制 `cssz-boot/main-api/pom.xml`，只做少量替换，不再从 JeecgBoot 根 POM 合并依赖。
+`main-api/` 不是一个多模块 Maven 聚合工程。`jeecg-system-biz` 的 `src` 直接展开为 `main-api/src`，`cssz-boot/main-api` 的启动类、配置和资源合并进同一棵源码树。`main-api/pom.xml` 直接复制 `cssz-boot/main-api/pom.xml`，只做少量替换，不再从 JeecgBoot 根 POM 合并依赖。
 
 ## 2. 元项目定位
 
@@ -36,17 +36,17 @@
 | 当前生成目标 | 生成主应用；子应用生成作为后续规划，尚未实现 |
 | 包名策略 | Jeecg 源码保持 `org.jeecg`，脚手架不替换包名；新增公司功能使用公司自己的包，修改 Jeecg 功能直接在原代码中改 |
 | 配置策略 | 主应用不提供端口与环境信息的灵活配置，向导只询问输出目录和应用显示名 |
-| 应用标识 | 固定为 `main-app`，与输出目录无关；`api/`、`web/` 等直接写入输出目录 |
+| 应用标识 | 固定为 `main-app`，与输出目录无关；`main-api/`、`main-web/` 等直接写入输出目录 |
 | 应用显示名 | 独立输入，默认 `主应用`，不从输出目录名推导 |
 | 后端运行形态 | 只支持微服务模式，不再提供单体模式 |
 | 默认输出目录 | `generated/main-app`，相对当前工作目录解析 |
 | 脚手架技术 | Node.js CLI，放在仓库 `scaffold/` 目录，该目录自带 `package.json`，在其中执行 `pnpm create-main-app` |
 | 生成策略 | 纯复制裁剪：复制源目录、合并启动骨架、替换少量文本 |
-| 后端结构 | `api/` 主体为 `jeecg-system-biz` 展开，不再保留 `jeecg-boot-base-core`、`jeecg-boot-module`、`jeecg-module-system`、`jeecg-server-cloud` 等子模块目录 |
+| 后端结构 | `main-api/` 主体为 `jeecg-system-biz` 展开，不再保留 `jeecg-boot-base-core`、`jeecg-boot-module`、`jeecg-module-system`、`jeecg-server-cloud` 等子模块目录 |
 | 启动骨架 | 使用 `cssz-boot/main-api`，启用 Nacos、`jeecg-boot-starter-cloud` 与 Feign |
 | POM 方案 | 直接使用 `cssz-boot/main-api/pom.xml`，只改 `artifactId`、`name`、`description`，并移除本地 parent `relativePath` |
 | 公共基础包 | `com.cssz.boot:cssz-boot-base:2.0.0` 作为外部 Maven 依赖，源码不复制 |
-| db 目录 | `jeecg-boot/db/` 复制到生成项目外层 `db/`，与 `api/` 平行 |
+| db 目录 | `jeecg-boot/db/` 复制到生成项目外层 `db/`，与 `main-api/` 平行 |
 | 参数输入 | 交互式询问并提供默认值；同时提供非交互参数用于脚本化验证和批量生成 |
 
 ## 4. 使用方式
@@ -91,12 +91,12 @@ pnpm create-main-app:help
 
 | 配置项 | 固定值 | 写入位置 |
 | --- | --- | --- |
-| 后端端口 | `7001` | `api/src/main/resources/application.yml` |
-| 后端 context-path | `/` | `api/src/main/resources/application.yml` |
-| 前端端口 | `3100` | `web/.env` |
-| MySQL | `127.0.0.1:3306/jeecg-boot`，`root/root` | `api/src/main/resources/config/infra.yml` |
-| Redis | `127.0.0.1:6379`，空密码 | `api/src/main/resources/config/infra.yml` |
-| Nacos | `jeecg-boot-nacos:8848`，`DEFAULT_GROUP` | `api/src/main/resources/application.yml` |
+| 后端端口 | `7001` | `main-api/src/main/resources/application.yml` |
+| 后端 context-path | `/` | `main-api/src/main/resources/application.yml` |
+| 前端端口 | `3100` | `main-web/.env` |
+| MySQL | `127.0.0.1:3306/jeecg-boot`，`root/root` | `main-api/src/main/resources/config/infra.yml` |
+| Redis | `127.0.0.1:6379`，空密码 | `main-api/src/main/resources/config/infra.yml` |
+| Nacos | `jeecg-boot-nacos:8848`，`DEFAULT_GROUP` | `main-api/src/main/resources/application.yml` |
 
 ## 5. 实现结构
 
@@ -127,15 +127,17 @@ docs/scaffold-design.md  # 本方案文档
 
 | 源路径 | 目标路径 | 用途 |
 | --- | --- | --- |
-| `jeecg-system-biz/src/` | `api/src/` | 后端业务源码与资源主体 |
-| `cssz-boot/main-api/src/` | `api/src/` | 启动类、`application.yml`、`application-dev.yml`、`config/infra.yml`、日志配置 |
-| `cssz-boot/main-api/pom.xml` | `api/pom.xml` | 直接作为生成项目 POM |
+| `jeecg-system-biz/src/` | `main-api/src/` | 后端业务源码与资源主体 |
+| `cssz-boot/main-api/src/` | `main-api/src/` | 启动类、`application.yml`、`application-dev.yml`、`config/infra.yml`、日志配置 |
+| `cssz-boot/main-api/pom.xml` | `main-api/pom.xml` | 直接作为生成项目 POM |
 
 启动骨架源码复制到业务源码之后，同名文件以 `cssz-boot/main-api` 为准。`cssz-boot/main-api/src/main/resources/config/infra.yml` 由脚手架维护，集中保存 MySQL、Redis、RabbitMQ 连接信息。
 
+`SystemApplication.main` 捕获启动异常后执行 `System.exit(1)`。`codegenerate-1.6.0.jar` 在静态初始化中创建了非守护的授权校验线程，启动失败时 main 线程虽已结束，JVM 仍被该线程挂住；强制退出确保端口占用等失败场景能立即结束进程。
+
 ### 6.2 POM 转换
 
-`api/pom.xml` 直接复制 `cssz-boot/main-api/pom.xml`，只做以下替换：
+`main-api/pom.xml` 直接复制 `cssz-boot/main-api/pom.xml`，只做以下替换：
 
 - 删除 `<relativePath>../parent/pom.xml</relativePath>`，使 parent 从 Maven 仓库解析。
 - `artifactId` 改为 `main-app-api`。
@@ -144,7 +146,7 @@ docs/scaffold-design.md  # 本方案文档
 
 不再合并 JeecgBoot 根 POM 的 dependencyManagement、profiles、repositories 或依赖。POM 从原来的 861 行缩减为约 94 行。
 
-`cssz-boot/parent/pom.xml` 继承 `jeecg-boot-parent:3.9.6`，`cssz-boot/main-api/pom.xml` 已直接使用 `jimureport-spring-boot4-starter` 与 `jimubi-spring-boot4-starter`。
+`cssz-boot/parent/pom.xml` 继承 `jeecg-boot-parent:3.9.6`，通过空 `<relativePath/>` 从 Maven 仓库解析父 POM；`cssz-boot/main-api/pom.xml` 已直接使用 `jimureport-spring-boot4-starter` 与 `jimubi-spring-boot4-starter`。
 
 ### 6.3 配置文件处理
 
@@ -187,18 +189,18 @@ docs/scaffold-design.md  # 本方案文档
 
 ## 7. db 与前端复制清单
 
-- `jeecg-boot/db/` 整目录复制到生成项目根目录 `db/`，与 `api/` 平行。
-- `jeecgboot-vue3/` 整目录复制到 `web/`。
-- `web/` 保留 `pnpm-lock.yaml`，保证依赖版本可复现。
-- `web/` 按通用排除规则排除构建产物、依赖目录和本地环境文件。
+- `jeecg-boot/db/` 整目录复制到生成项目根目录 `db/`，与 `main-api/` 平行。
+- `jeecgboot-vue3/` 整目录复制到 `main-web/`。
+- `main-web/` 保留 `pnpm-lock.yaml`，保证依赖版本可复现。
+- `main-web/` 按通用排除规则排除构建产物、依赖目录和本地环境文件。
 
 ## 8. 参数替换清单
 
 | 参数 | 替换位置 | 说明 |
 | --- | --- | --- |
 | Java 包名 | 不处理 | Jeecg 源码包保持 `org.jeecg`；新增公司功能使用公司自己的包 |
-| 应用标识 | `web/package.json` 的 `name`、`api/pom.xml` 的 `artifactId`、Spring `application.name`、`web/.env` 的 `VITE_GLOB_APP_SHORT_NAME`、生成文档 | 固定为 `main-app`，与输出目录无关；前端包名为 `main-app-web`，后端为 `main-app-api` |
-| 应用显示名 | `web/.env` 的 `VITE_GLOB_APP_TITLE`、POM `name`/`description`、生成项目 `readme.md` 标题 | 与输出目录名无关；不影响应用标识、artifactId、Spring 应用名或前端包名 |
+| 应用标识 | `main-web/package.json` 的 `name`、`main-api/pom.xml` 的 `artifactId`、Spring `application.name`、`main-web/.env` 的 `VITE_GLOB_APP_SHORT_NAME`、生成文档 | 固定为 `main-app`，与输出目录无关；前端包名为 `main-app-web`，后端为 `main-app-api` |
+| 应用显示名 | `main-web/.env` 的 `VITE_GLOB_APP_TITLE`、POM `name`/`description`、生成项目 `readme.md` 标题 | 与输出目录名无关；不影响应用标识、artifactId、Spring 应用名或前端包名 |
 | 后端端口 | `src/main/resources/application.yml` | 默认 `7001` |
 | context-path | `src/main/resources/application.yml`、前端开发代理、生产环境 API 前缀 | 默认 `/` |
 | MySQL | `src/main/resources/config/infra.yml` | 写入 `infra.mysql.*` |
@@ -244,18 +246,16 @@ node --check scaffold/cli.mjs
 
 ```bash
 node scaffold/cli.mjs --defaults
-mvn -f generated/main-app/api/pom.xml -DskipTests package
+mvn -f generated/main-app/main-api/pom.xml -DskipTests package
 ```
 
 本地运行验证（无 Nacos 环境时禁用 Nacos；如 7001 被占用可改端口）：
 
 ```bash
-java "-Dfile.encoding=utf-8" -jar generated/main-app/api/target/main-app-api-2.0.0.jar \
-  --server.port=7002 \
-  --spring.cloud.nacos.config.enabled=false \
-  --spring.cloud.nacos.discovery.enabled=false \
-  --jeecg.xxljob.enabled=false
+java "-Dfile.encoding=utf-8" -jar generated/main-app/main-api/target/main-app-api-2.0.0.jar --server.port=7002 --spring.cloud.nacos.config.enabled=false --spring.cloud.nacos.discovery.enabled=false --jeecg.xxljob.enabled=false
 ```
+
+命令写为单行以兼容 PowerShell；本地无 Nacos、xxl-job 时须显式关闭，否则服务注册失败会导致启动中止。
 
 访问：
 
@@ -267,12 +267,12 @@ http://127.0.0.1:7002/v3/api-docs
 前端验证：
 
 ```bash
-cd generated/main-app/web
+cd generated/main-app/main-web
 pnpm install
 pnpm dev
 ```
 
-前端默认使用真实后端，开发代理指向 `http://localhost:7001`。如后端改用其他端口，需同步修改 `web/.env.development` 的 `VITE_PROXY`。验证地址为前端首页与代理接口：
+前端默认使用真实后端，开发代理指向 `http://localhost:7001`。如后端改用其他端口，需同步修改 `main-web/.env.development` 的 `VITE_PROXY`。验证地址为前端首页与代理接口：
 
 ```text
 http://127.0.0.1:3100/
@@ -281,16 +281,16 @@ http://127.0.0.1:3100/api/doc.html
 
 检查要点：
 
-- 生成 `api/`、`db/`、`web/`、`readme.md`、`AGENTS.md`。
-- `api/` 只有 `src/` 和 `pom.xml`，不再有子模块目录。
-- `api/pom.xml` 约 94 行，无 `<modules>`、无 `<packaging>pom</packaging>`，包含 `cssz-boot-base`、`jeecg-boot-starter-cloud` 与 `spring-boot-maven-plugin`。
+- 生成 `main-api/`、`db/`、`main-web/`、`readme.md`、`AGENTS.md`。
+- `main-api/` 只有 `src/` 和 `pom.xml`，不再有子模块目录。
+- `main-api/pom.xml` 约 94 行，无 `<modules>`、无 `<packaging>pom</packaging>`，包含 `cssz-boot-base`、`jeecg-boot-starter-cloud` 与 `spring-boot-maven-plugin`。
 - 合入 `SystemApplication`，保留 `@EnableFeignClients`。
 - `application.yml` 中 Nacos enabled 为 `true`，占位符已替换为实际值。
 - 默认输出目录为相对路径 `generated/main-app`，运行时按当前工作目录解析。
-- Jeecg 源码路径保持 `api/src/main/java/org/jeecg/`，未做包名替换。
+- Jeecg 源码路径保持 `main-api/src/main/java/org/jeecg/`，未做包名替换。
 - MySQL、Redis 参数写入 `config/infra.yml`。
 - 打包成功，启动日志出现 `Started SystemApplication`，`doc.html` 与 `v3/api-docs` 返回 200。
-- `web/.env.development` 中 `VITE_USE_MOCK = false`，前端走真实后端代理。
+- `main-web/.env.development` 中 `VITE_USE_MOCK = false`，前端走真实后端代理。
 
 ## 12. 坑点记录
 
@@ -306,6 +306,9 @@ http://127.0.0.1:3100/api/doc.html
 - 现象：脚手架复制后，纯复制文件的修改时间变成生成时间、权限被重置。原因：`fs.copyFile()` 只复制内容，默认不保留 `atime`、`mtime` 和权限；内容未变化的文本文件若走 `writeFile` 也会刷新时间。解决方式：新增 `copyFilePreservingMetadata()`，复制后 `chmod()` + `utimes()` 恢复权限与时间；文本文件转换前后内容一致时按纯复制处理；目录属性在复制完成后统一恢复；`birthtime` 无法跨平台可靠写入，不保证一致。
 - 现象：输出目录输入 `aaa` 后，`web/package.json` 的 `name`、POM `artifactId`、Spring 应用名等随目录名变化。原因：应用标识由输出目录名推导，把文件放置位置和文件内容耦合。解决方式：应用标识固定为 `main-app`，输出目录只决定文件写到哪里，不参与任何文本替换。
 - 现象：在 PowerShell 执行生成的启动命令 `java -Dfile.encoding=utf-8 -jar ...` 报“找不到或无法加载主类 .encoding=utf-8”。原因：PowerShell 会把未加引号的 `-D...=...` 拆开，java 只收到 `.encoding=utf-8` 并当作主类名。解决方式：写成 `java "-Dfile.encoding=utf-8" -jar ...`；双引号在 bash 和 PowerShell 下都有效，脚手架生成的 readme 同步采用该写法。
+- 现象：端口占用等启动失败打印 `APPLICATION FAILED TO START` 后，进程不退出、仍持续刷 Nacos 重连日志。原因：`codegenerate-1.6.0.jar` 的 `CodeConfigProperties` 在静态初始化中 `new Thread(...).start()` 创建非守护的授权校验线程（先 sleep 20 天），main 线程结束后 JVM 仍被该线程挂住。解决方式：在骨架 `SystemApplication.main` 中 try-catch 启动异常并 `System.exit(1)`；第三方加密 jar 无法直接修改，用启动兜底覆盖所有启动失败场景。
+- 现象：按生成的 `readme.md` 裸命令启动，因 `jeecg-boot-nacos` 无法解析、`NacosServiceRegistry.register` 抛 `ErrCode:-401` 导致启动中止。原因：readme 只给了基础启动命令，没有关闭 Nacos 和 xxl-job，而本地环境没有这些服务。解决方式：readme 的启动命令显式追加 `--spring.cloud.nacos.config.enabled=false --spring.cloud.nacos.discovery.enabled=false --jeecg.xxljob.enabled=false`；命令写为单行以兼容 PowerShell 的续行差异。
+- 现象：`cssz-boot/parent/pom.xml` 报 `'parent.relativePath' ... points at com.cssz.boot:build instead of org.jeecgframework.boot3:jeecg-boot-parent`。原因：Maven 默认从 `../pom.xml` 查找父工程，而该路径是聚合 POM `cssz-boot/pom.xml`（artifact `build`）。解决方式：在 `parent` 中声明空 `<relativePath/>`，从本地 Maven 仓库或私服解析 `jeecg-boot-parent:3.9.6`。
 
 ## 变更记录
 
@@ -320,6 +323,7 @@ http://127.0.0.1:3100/api/doc.html
 - 2026-11-29：修复字典项组件语法错误，前端默认关闭 mock；补充前后端联调验证步骤并完成实际启动验证。
 - 2026-11-29：移除 Java 包名替换逻辑与 `--java-package` 参数；Jeecg 源码包保持 `org.jeecg`，新增公司功能使用公司自己的包。
 - 2026-11-30：修复向导输入退格时删除字段描述的问题，改用 readline 自身 prompt 管理提示文本。
+- 2026-11-30：`cssz-boot/parent/pom.xml` 显式清空 parent `relativePath`，消除误指向聚合 POM 的 Maven 告警并同步文档。
 - 2026-11-30：精简向导，仅保留项目名称、输出目录和应用显示名；后端/前端端口、context-path、MySQL、Redis、Nacos 使用固定默认配置。
 - 2026-11-30：移除项目名称输入与 `--project-name` 参数，应用标识由输出目录名推导，`api/`、`web/` 等直接写入输出目录。
 - 2026-11-30：默认输出目录改为相对路径 `generated/main-app`，输出目录支持相对路径和绝对路径，运行时按当前工作目录解析。
@@ -330,3 +334,6 @@ http://127.0.0.1:3100/api/doc.html
 - 2026-11-30：后端启动命令的 `-Dfile.encoding=utf-8` 加双引号以兼容 PowerShell，设计文档验证命令同步调整。
 - 2026-11-30：脚手架脚本改名为 `create-main-app`，`pnpm create-main-app` 生成主应用，`pnpm create-main-app:help` 查看帮助；相关文档同步更新。
 - 2026-11-30：脚手架 `package.json` 从仓库根目录移入 `scaffold/` 目录，删除失效的根空锁文件；脚手架命令改为在 `scaffold/` 目录执行。
+- 2026-11-30：骨架 `SystemApplication.main` 捕获启动异常并 `System.exit(1)`，解决 codegenerate 非守护线程导致启动失败后 JVM 不退出的问题。
+- 2026-11-30：生成项目 `readme.md` 的启动命令显式关闭 Nacos 与 xxl-job，并改为单行以兼容 PowerShell；设计文档验证命令同步调整。
+- 2026-11-30：生成目录名调整：后端 `api/` 改为 `main-api/`，前端 `web/` 改为 `main-web/`，脚手架代码、生成文档与设计文档同步更新。
