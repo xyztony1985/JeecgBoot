@@ -21,14 +21,12 @@ const HELP = `
 选项：
   --defaults                    跳过交互，使用全部默认值
   --output <dir>                指定输出目录
-  --project-name <name>         指定项目名称
-  --java-package <pkg>          指定 Java 源码包名
   --force                       输出目录非空时允许覆盖
   --help                        显示帮助
 
 示例：
   pnpm scaffold
-  node scaffold/cli.mjs --defaults --output ../generated/demo --project-name demo
+  node scaffold/cli.mjs --defaults --output ../generated/demo
 `;
 
 const EXCLUDE_NAMES = new Set([
@@ -58,8 +56,6 @@ function parseArgs(argv) {
     defaults: false,
     force: false,
     output: undefined,
-    projectName: undefined,
-    javaPackage: undefined,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -67,20 +63,13 @@ function parseArgs(argv) {
     else if (arg === '--defaults') result.defaults = true;
     else if (arg === '--force') result.force = true;
     else if (arg === '--output') result.output = argv[++i];
-    else if (arg === '--project-name') result.projectName = argv[++i];
-    else if (arg === '--java-package') result.javaPackage = argv[++i];
     else throw new Error(`未知参数：${arg}\n${HELP}`);
   }
   if (result.help) return result;
-  if (result.output === '' || result.projectName === '' || result.javaPackage === '') {
+  if (result.output === '') {
     throw new Error('参数值不能为空');
   }
   return result;
-}
-
-function slugify(value) {
-  const slug = String(value).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-  return slug || 'main-app';
 }
 
 function shortName(value) {
@@ -101,9 +90,13 @@ function createPrompter(rl) {
   const iterator = rl[Symbol.asyncIterator]();
   return async function ask(label, defaultValue) {
     const suffix = defaultValue === undefined || defaultValue === '' ? '' : `（默认：${defaultValue}）`;
-    process.stdout.write(`${label}${suffix}：`);
+    rl.setPrompt(`${label}${suffix}：`);
+    rl.prompt();
     const { value, done } = await iterator.next();
-    if (done) throw new Error('输入已结束，无法继续问答');
+    if (done) {
+      rl.setPrompt('');
+      throw new Error('输入已结束，无法继续问答');
+    }
     const answer = String(value).trim();
     return answer === '' ? defaultValue : answer;
   };
@@ -111,46 +104,29 @@ function createPrompter(rl) {
 
 async function collectConfig(args, ask) {
   const interactive = !args.defaults;
-  const projectName = args.projectName || (interactive
-    ? await ask('项目名称', 'main-app')
-    : 'main-app');
-  const projectKey = slugify(projectName);
-
-  const javaPackage = args.javaPackage || (interactive
-    ? await ask('Java 源码包名', 'org.jeecg')
-    : 'org.jeecg');
-  if (!/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$/.test(javaPackage)) {
-    throw new Error('Java 包名格式不合法');
-  }
-
-  const defaultOutput = path.resolve(REPO_ROOT, 'generated', projectKey);
+  const defaultOutput = path.join('generated', 'main-app');
   const outputDir = path.resolve(args.output || (interactive
     ? await ask('输出目录', defaultOutput)
     : defaultOutput));
+  const projectKey = 'main-app';
 
   const displayName = interactive
-    ? await ask('应用显示名', projectName)
-    : projectName;
+    ? await ask('应用显示名', '主应用')
+    : '主应用';
 
-  const backendPort = interactive ? await ask('后端端口', '7001') : '7001';
+  const backendPort = '7001';
+  const normalizedContextPath = '';
+  const webPort = '3100';
 
-  let contextPath = interactive ? await ask('后端 context-path', '/') : '/';
-  if (!contextPath.startsWith('/')) contextPath = `/${contextPath}`;
-  if (contextPath.length > 1 && contextPath.endsWith('/')) contextPath = contextPath.slice(0, -1);
-  const normalizedContextPath = contextPath === '/' ? '' : contextPath;
+  const dbHost = '127.0.0.1';
+  const dbPort = '3306';
+  const dbName = 'jeecg-boot';
+  const dbUser = 'root';
+  const dbPassword = 'root';
 
-  const defaultWebPort = '3100';
-  const webPort = interactive ? await ask('前端端口', defaultWebPort) : defaultWebPort;
-
-  const dbHost = interactive ? await ask('MySQL 地址', '127.0.0.1') : '127.0.0.1';
-  const dbPort = interactive ? await ask('MySQL 端口', '3306') : '3306';
-  const dbName = interactive ? await ask('MySQL 数据库名', 'jeecg-boot') : 'jeecg-boot';
-  const dbUser = interactive ? await ask('MySQL 用户名', 'root') : 'root';
-  const dbPassword = interactive ? await ask('MySQL 密码', 'root') : 'root';
-
-  const redisHost = interactive ? await ask('Redis 地址', '127.0.0.1') : '127.0.0.1';
-  const redisPort = interactive ? await ask('Redis 端口', '6379') : '6379';
-  const redisPassword = interactive ? await ask('Redis 密码（可留空）', '') : '';
+  const redisHost = '127.0.0.1';
+  const redisPort = '6379';
+  const redisPassword = '';
 
   const nacos = {
     serverAddr: 'jeecg-boot-nacos:8848',
@@ -159,25 +135,13 @@ async function collectConfig(args, ask) {
     username: '',
     password: '',
   };
-  nacos.serverAddr = interactive ? await ask('Nacos 地址', nacos.serverAddr) : nacos.serverAddr;
-  nacos.namespace = interactive ? await ask('Nacos 命名空间 ID（可留空）', nacos.namespace) : nacos.namespace;
-  nacos.group = interactive ? await ask('Nacos 分组', nacos.group) : nacos.group;
-  nacos.username = interactive ? await ask('Nacos 用户名（可留空）', nacos.username) : nacos.username;
-  nacos.password = interactive ? await ask('Nacos 密码（可留空）', nacos.password) : nacos.password;
 
   const devApiTarget = `http://localhost:${backendPort}`;
 
-  for (const port of [backendPort, webPort, dbPort, redisPort]) {
-    if (!/^\d+$/.test(port)) throw new Error(`端口必须是数字：${port}`);
-  }
-
   return {
-    projectName,
     projectKey,
     displayName,
     shortName: shortName(projectKey),
-    javaPackage,
-    javaPackagePath: javaPackage.replace(/\./g, '/'),
     outputDir,
     backendPort,
     contextPath: normalizedContextPath,
@@ -233,6 +197,13 @@ async function ensureOutputDir(outputDir, args, ask) {
   await fs.mkdir(outputDir, { recursive: true });
 }
 
+async function copyFilePreservingMetadata(src, dest, stat) {
+  const srcStat = stat || await fs.stat(src);
+  await fs.copyFile(src, dest);
+  await fs.chmod(dest, srcStat.mode).catch(() => {});
+  await fs.utimes(dest, srcStat.atime, srcStat.mtime).catch(() => {});
+}
+
 async function copyTree(src, dest, options = {}) {
   await fs.mkdir(dest, { recursive: true });
 
@@ -258,42 +229,30 @@ async function copyTree(src, dest, options = {}) {
       await fs.mkdir(path.dirname(destPath), { recursive: true });
 
       if (options.transformContent && isTextFile(entry.name)) {
+        const srcStat = await fs.stat(srcPath);
         const content = await fs.readFile(srcPath, 'utf8');
         const next = await options.transformContent(content, relPath);
-        await fs.writeFile(destPath, next, 'utf8');
+        if (next === content) {
+          await copyFilePreservingMetadata(srcPath, destPath, srcStat);
+        } else {
+          await fs.writeFile(destPath, next, 'utf8');
+        }
       } else {
-        await fs.copyFile(srcPath, destPath);
+        await copyFilePreservingMetadata(srcPath, destPath);
       }
     }
+
+    const dirStat = await fs.stat(currentSrc);
+    const destDir = path.join(dest, prefix);
+    await fs.chmod(destDir, dirStat.mode).catch(() => {});
+    await fs.utimes(destDir, dirStat.atime, dirStat.mtime).catch(() => {});
   }
 
   await walk(src, '');
 }
 
-function transformApiRelPath(relPath, config) {
-  if (config.javaPackage === 'org.jeecg') return relPath;
-  const parts = relPath.split(/[\\/]/);
-  const result = [];
-  for (let i = 0; i < parts.length; i += 1) {
-    if (parts[i] === 'org' && parts[i + 1] === 'jeecg') {
-      result.push(...config.javaPackagePath.split('/'));
-      i += 1;
-    } else {
-      result.push(parts[i]);
-    }
-  }
-  return result.join(path.sep);
-}
-
-function applyPackageReplacement(content, config) {
-  if (config.javaPackage === 'org.jeecg') return content;
-  return content
-    .replace(/org\.jeecg(?![A-Za-z0-9_])/g, config.javaPackage)
-    .replace(/org\/jeecg(?=\/)/g, config.javaPackagePath);
-}
-
 async function transformApiContent(content, relPath, config) {
-  let next = applyPackageReplacement(content, config);
+  let next = content;
   const normalized = relPath.split(path.sep).join('/');
 
   if (normalized === 'pom.xml') {
@@ -379,7 +338,6 @@ async function transformWebContent(content, relPath, config) {
 async function copyBackend(targetDir, config) {
   const apiDir = path.join(targetDir, 'api');
   const transformOptions = {
-    transformRelPath: (relPath) => transformApiRelPath(relPath, config),
     transformContent: async (content, relPath) => transformApiContent(content, path.join('src', relPath), config),
   };
 
@@ -398,10 +356,8 @@ async function copyBackend(targetDir, config) {
   }
 }
 
-async function copyDb(targetDir, config) {
-  await copyTree(DB_SRC, path.join(targetDir, 'db'), {
-    transformContent: async (content) => applyPackageReplacement(content, config),
-  });
+async function copyDb(targetDir) {
+  await copyTree(DB_SRC, path.join(targetDir, 'db'));
 }
 
 async function copyWeb(targetDir, config) {
@@ -435,10 +391,11 @@ java -Dfile.encoding=utf-8 -jar target/${jarName}
 
 配置位置：
 
-- Nacos 连接：\`api/pom.xml\` 的 dev/test/docker/prod profile；\`api/src/main/resources/application.yml\` 控制开关。
+- Nacos 连接与开关：\`api/src/main/resources/application.yml\`。
 - 开发环境数据库与 Redis：\`api/src/main/resources/config/infra.yml\`。
 - 公共基础包：\`com.cssz.boot:cssz-boot-base:${CSSZ_BASE_VERSION}\`，作为外部 Maven 依赖。
-- 启动类：\`api/src/main/java/${config.javaPackagePath}/\`。
+- 启动类：\`api/src/main/java/org/jeecg/\`。
+- Jeecg 源码包名保持 \`org.jeecg\`，不提供包名替换；新增公司功能使用公司自己的包。
 - 数据库脚本：\`db/\`。
 - 业务配置：Nacos 中的 \`${config.projectKey}-system\`。
 
@@ -495,7 +452,7 @@ function buildAgents(config) {
 - \`api/pom.xml\` 直接复制 \`cssz-boot/main-api/pom.xml\`，只改 artifactId、name、description，并移除本地 parent relativePath。
 - 启动骨架来自 \`cssz-boot/main-api\`；启用 Nacos、Feign 与 cloud starter。
 - Maven 坐标保持 \`org.jeecgframework.boot3\`，不要随意替换框架 groupId。
-- Java 源码包名为 \`${config.javaPackage}\`，第三方框架包名不随之替换。
+- Jeecg 源码包保持 \`org.jeecg\`，脚手架不替换包名；新增业务功能使用公司自己的包，修改 Jeecg 功能直接在原代码中改。
 - 数据库与 Redis 参数写入 \`src/main/resources/config/infra.yml\`，其他 profile 部署前需单独确认。
 - 微服务业务配置由 Nacos 管理，本地 \`application.yml\` 负责 Nacos 连接与开关；无 Nacos 环境可通过启动参数禁用。
 - 前端开发代理指向 \`${config.devApiTarget}\`，修改后端端口或 context-path 时同步更新。
@@ -528,7 +485,7 @@ async function main() {
     const config = await collectConfig(args, ask);
     await ensureOutputDir(config.outputDir, args, ask);
     await copyBackend(config.outputDir, config);
-    await copyDb(config.outputDir, config);
+    await copyDb(config.outputDir);
     await copyWeb(config.outputDir, config);
     await writeGeneratedDocs(config.outputDir, config);
     process.stdout.write(`\n生成完成：${config.outputDir}\n`);
