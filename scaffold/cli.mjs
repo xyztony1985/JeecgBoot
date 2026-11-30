@@ -25,7 +25,7 @@ const HELP = `
   --help                        显示帮助
 
 示例：
-  pnpm scaffold
+  cd scaffold && pnpm create-main-app
   node scaffold/cli.mjs --defaults --output ../generated/demo
 `;
 
@@ -386,7 +386,7 @@ function buildReadme(config) {
 \`\`\`bash
 cd api
 mvn clean package -DskipTests
-java -Dfile.encoding=utf-8 -jar target/${jarName}
+java "-Dfile.encoding=utf-8" -jar target/${jarName}
 \`\`\`
 
 配置位置：
@@ -413,10 +413,10 @@ pnpm dev
 
 ## 重新生成
 
-在源仓库根目录执行：
+在源仓库的 \`scaffold/\` 目录执行：
 
 \`\`\`bash
-pnpm scaffold
+pnpm create-main-app
 \`\`\`
 
 生成过程只复制和裁剪文件，不会保留 Git 历史，也不会自动安装依赖或执行 Maven 构建。

@@ -1,0 +1,10 @@
+{
+  "name": "create-main-app-scaffold",
+  "version": "1.0.0",
+  "private": true,
+  "description": "主应用脚手架",
+  "scripts": {
+    "create-main-app": "node ./cli.mjs",
+    "create-main-app:help": "node ./cli.mjs --help"
+  }
+}

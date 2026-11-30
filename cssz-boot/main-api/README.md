@@ -43,10 +43,10 @@ main-api/
 
 ## 使用方式
 
-不要直接运行本目录作为完整项目。请在仓库根目录执行：
+不要直接运行本目录作为完整项目。请在 `scaffold/` 目录执行：
 
 ```bash
-pnpm scaffold
+pnpm create-main-app
 ```
 
 生成后的 `api/` 才是完整的后端工程。

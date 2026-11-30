@@ -7,7 +7,7 @@
 
 ## 生成主应用
 
-在项目根目录执行 `pnpm scaffold`，按提示输入输出目录和应用显示名即可生成。输出目录只决定文件放置位置，默认 `generated/main-app`，不影响生成文件的内容。脚手架规则与实现细节见 `docs/scaffold-design.md`。
+在 `scaffold/` 目录执行 `pnpm create-main-app`，按提示输入输出目录和应用显示名即可生成。输出目录只决定文件放置位置，默认 `generated/main-app`，不影响生成文件的内容。脚手架规则与实现细节见 `docs/scaffold-design.md`。
 
 ## 项目结构
 

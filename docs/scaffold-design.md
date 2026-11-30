@@ -40,7 +40,7 @@
 | 应用显示名 | 独立输入，默认 `主应用`，不从输出目录名推导 |
 | 后端运行形态 | 只支持微服务模式，不再提供单体模式 |
 | 默认输出目录 | `generated/main-app`，相对当前工作目录解析 |
-| 脚手架技术 | Node.js CLI，放在仓库 `scaffold/` 目录，通过根 `package.json` 的 `pnpm scaffold` 执行 |
+| 脚手架技术 | Node.js CLI，放在仓库 `scaffold/` 目录，该目录自带 `package.json`，在其中执行 `pnpm create-main-app` |
 | 生成策略 | 纯复制裁剪：复制源目录、合并启动骨架、替换少量文本 |
 | 后端结构 | `api/` 主体为 `jeecg-system-biz` 展开，不再保留 `jeecg-boot-base-core`、`jeecg-boot-module`、`jeecg-module-system`、`jeecg-server-cloud` 等子模块目录 |
 | 启动骨架 | 使用 `cssz-boot/main-api`，启用 Nacos、`jeecg-boot-starter-cloud` 与 Feign |
@@ -51,10 +51,10 @@
 
 ## 4. 使用方式
 
-在仓库根目录执行：
+在 `scaffold/` 目录执行：
 
 ```bash
-pnpm scaffold
+pnpm create-main-app
 ```
 
 常用非交互方式：
@@ -68,7 +68,7 @@ node scaffold/cli.mjs --defaults --output ../generated/demo
 查看帮助：
 
 ```bash
-pnpm scaffold:help
+pnpm create-main-app:help
 ```
 
 参数说明：
@@ -102,8 +102,8 @@ pnpm scaffold:help
 
 ```text
 scaffold/
-└── cli.mjs              # CLI 入口：问答、复制、替换、生成文档
-package.json             # 根脚本：pnpm scaffold / pnpm scaffold:help
+├── cli.mjs              # CLI 入口：问答、复制、替换、生成文档
+└── package.json         # 脚手架脚本：pnpm create-main-app / pnpm create-main-app:help
 docs/scaffold-design.md  # 本方案文档
 ```
 
@@ -250,7 +250,7 @@ mvn -f generated/main-app/api/pom.xml -DskipTests package
 本地运行验证（无 Nacos 环境时禁用 Nacos；如 7001 被占用可改端口）：
 
 ```bash
-java -Dfile.encoding=utf-8 -jar generated/main-app/api/target/main-app-api-2.0.0.jar \
+java "-Dfile.encoding=utf-8" -jar generated/main-app/api/target/main-app-api-2.0.0.jar \
   --server.port=7002 \
   --spring.cloud.nacos.config.enabled=false \
   --spring.cloud.nacos.discovery.enabled=false \
@@ -305,6 +305,7 @@ http://127.0.0.1:3100/api/doc.html
 - 现象：向导式输入时输入内容再按退格，会删掉前面的字段描述。原因：提示文本用 `process.stdout.write` 手工输出，readline 不知道 prompt，退格重绘时按空 prompt 清理整行。解决方式：使用 `rl.setPrompt()` + `rl.prompt()` 让 readline 管理提示文本。
 - 现象：脚手架复制后，纯复制文件的修改时间变成生成时间、权限被重置。原因：`fs.copyFile()` 只复制内容，默认不保留 `atime`、`mtime` 和权限；内容未变化的文本文件若走 `writeFile` 也会刷新时间。解决方式：新增 `copyFilePreservingMetadata()`，复制后 `chmod()` + `utimes()` 恢复权限与时间；文本文件转换前后内容一致时按纯复制处理；目录属性在复制完成后统一恢复；`birthtime` 无法跨平台可靠写入，不保证一致。
 - 现象：输出目录输入 `aaa` 后，`web/package.json` 的 `name`、POM `artifactId`、Spring 应用名等随目录名变化。原因：应用标识由输出目录名推导，把文件放置位置和文件内容耦合。解决方式：应用标识固定为 `main-app`，输出目录只决定文件写到哪里，不参与任何文本替换。
+- 现象：在 PowerShell 执行生成的启动命令 `java -Dfile.encoding=utf-8 -jar ...` 报“找不到或无法加载主类 .encoding=utf-8”。原因：PowerShell 会把未加引号的 `-D...=...` 拆开，java 只收到 `.encoding=utf-8` 并当作主类名。解决方式：写成 `java "-Dfile.encoding=utf-8" -jar ...`；双引号在 bash 和 PowerShell 下都有效，脚手架生成的 readme 同步采用该写法。
 
 ## 变更记录
 
@@ -326,3 +327,6 @@ http://127.0.0.1:3100/api/doc.html
 - 2026-11-30：纯复制文件保留权限、访问时间和修改时间；内容未变化的文本文件也按纯复制处理，目录属性同步恢复。
 - 2026-11-30：应用标识固定为 `main-app`，输出目录只决定文件放置位置，不再影响 `package.json` name、POM artifactId、Spring 应用名等文件内容。
 - 2026-11-30：项目定位与使用说明移入 `README.md`，`AGENTS.md` 只保留通用 AI 编码约定，脚手架规则与坑点统一收拢到本文档。
+- 2026-11-30：后端启动命令的 `-Dfile.encoding=utf-8` 加双引号以兼容 PowerShell，设计文档验证命令同步调整。
+- 2026-11-30：脚手架脚本改名为 `create-main-app`，`pnpm create-main-app` 生成主应用，`pnpm create-main-app:help` 查看帮助；相关文档同步更新。
+- 2026-11-30：脚手架 `package.json` 从仓库根目录移入 `scaffold/` 目录，删除失效的根空锁文件；脚手架命令改为在 `scaffold/` 目录执行。
