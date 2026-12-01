@@ -1,0 +1,20 @@
+# 本地场景基础设施连接参数：本机 MySQL 与 Redis。
+infra:
+  mysql:
+    host: 127.0.0.1
+    port: 3306
+    username: root
+    password: root
+    database-system: jeecg-boot
+
+  redis:
+    host: 127.0.0.1
+    port: 6379
+    password: ""
+    database: 0
+
+  rabbitmq:
+    host: 127.0.0.1
+    port: 5672
+    username: guest
+    password: guest

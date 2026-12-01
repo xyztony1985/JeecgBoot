@@ -1,0 +1,312 @@
+# Jeecg 框架基础配置，内容取自 jeecg-boot/jeecg-module-system/jeecg-system-start/src/main/resources/application-dev.yml。
+# 连接参数引用 infra.yml；本地从 classpath 加载，dev/test 以同名 dataId 从 Nacos 加载。
+server:
+  compression:
+    enabled: true
+    min-response-size: 1024
+    mime-types: application/javascript,application/json,application/xml,text/html,text/xml,text/plain,text/css,image/*
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: metrics,httpexchanges,jeecghttptrace
+
+spring:
+  flyway:
+    enabled: false
+    locations: classpath:flyway/sql/mysql
+    clean-disabled: true
+  mail:
+    timeJobSend: false
+    host: smtp.163.com
+    username: jeecgos@163.com
+    password: ??
+    properties:
+      mail.smtp.timeout: 10000
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.writetimeout: 10000
+      mail.smtp.auth: true
+      smtp.ssl.enable: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  quartz:
+    job-store-type: jdbc
+    jdbc:
+      initialize-schema: embedded
+    auto-startup: true
+    startup-delay: 1s
+    overwrite-existing-jobs: true
+    properties:
+      org:
+        quartz:
+          scheduler:
+            instanceName: MyScheduler
+            instanceId: AUTO
+          jobStore:
+            class: org.springframework.scheduling.quartz.LocalDataSourceJobStore
+            driverDelegateClass: org.quartz.impl.jdbcjobstore.StdJDBCDelegate
+            tablePrefix: QRTZ_
+            isClustered: true
+            misfireThreshold: 12000
+            clusterCheckinInterval: 15000
+          threadPool:
+            class: org.quartz.simpl.SimpleThreadPool
+            threadCount: 10
+            threadPriority: 5
+            threadsInheritContextClassLoaderOfInitializingThread: true
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+  jpa:
+    open-in-view: false
+  aop:
+    proxy-target-class: true
+  freemarker:
+    suffix: .ftl
+    content-type: text/html
+    charset: UTF-8
+    cache: false
+    prefer-file-system-access: false
+    template-loader-path:
+      - classpath:/templates
+    template_update_delay: 0
+  mvc:
+    static-path-pattern: /**
+    pathmatch:
+      matching-strategy: ant_path_matcher
+  resource:
+    static-locations: classpath:/static/,classpath:/public/
+  autoconfigure:
+    exclude:
+      - com.alibaba.druid.spring.boot3.autoconfigure.DruidDataSourceAutoConfigure
+      - org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration
+  datasource:
+    druid:
+      stat-view-servlet:
+        enabled: true
+        loginUsername: admin
+        loginPassword: 123456
+        allow:
+      web-stat-filter:
+        enabled: true
+    dynamic:
+      druid:
+        initial-size: 5
+        min-idle: 5
+        maxActive: 1000
+        maxWait: 60000
+        timeBetweenEvictionRunsMillis: 60000
+        minEvictableIdleTimeMillis: 300000
+        validationQuery: SELECT 1
+        testWhileIdle: true
+        testOnBorrow: false
+        testOnReturn: false
+        poolPreparedStatements: true
+        maxPoolPreparedStatementPerConnectionSize: 20
+        filters: stat,slf4j
+        wall:
+          selectWhereAlwayTrueCheck: false
+        stat:
+          merge-sql: false
+          slow-sql-millis: 5000
+      datasource:
+        master:
+          url: jdbc:mysql://${infra.mysql.host}:${infra.mysql.port}/${infra.mysql.database-system}?characterEncoding=UTF-8&useUnicode=true&useSSL=false&tinyInt1isBit=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+          username: ${infra.mysql.username}
+          password: ${infra.mysql.password}
+          driver-class-name: com.mysql.cj.jdbc.Driver
+  data:
+    redis:
+      database: ${infra.redis.database}
+      host: ${infra.redis.host}
+      port: ${infra.redis.port}
+      password: ${infra.redis.password}
+
+mybatis-plus:
+  mapper-locations: classpath*:org/jeecg/**/xml/*Mapper.xml
+  global-config:
+    banner: false
+    db-config:
+      id-type: ASSIGN_ID
+      table-underline: true
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    call-setters-on-nulls: true
+
+minidao:
+  base-package: org.jeecg.modules.jmreport.*,org.jeecg.modules.drag.*,org.jeecg.modules.chat2bi.*
+
+jeecg:
+  custom-resource-prefix-path:
+  domainUrl:
+    pc: http://localhost:3100
+    app: http://localhost:8051
+  oss:
+    accessKey: ??
+    secretKey: ??
+    endpoint: oss-cn-beijing.aliyuncs.com
+    bucketName: jeecgdev
+    sms-template:
+      signature:
+      templateCode:
+        SMS_175435174:
+        SMS_465391221:
+        SMS_175430166:
+  file-view-domain: http://fileview.jeecg.com
+  minio:
+    minio_url: http://minio.jeecg.com
+    minio_name: ??
+    minio_pass: ??
+    bucketName: otatest
+  jmreport:
+    saasMode:
+    signatureSecret: dd05f1c54d63749eda95f9fa6d49v442a
+    ai:
+      base-url: https://api.deepseek.com
+      api-key:
+      model: deepseek-v4-pro
+      temperature: 0
+      max-tokens: 393216
+      autoTableEnabled: true
+    firewall:
+      dataSourceSafe: false
+      sqlParseSafe: true
+      lowCodeMode: dev
+      sqlInjectionLevel: basic
+      numberOfRetries: 10
+    gao-de-api:
+      api-key: ??
+      secret-key: ??
+  ai-chat:
+    enabled: true
+    model: deepseek-v4-flash
+    apiKey: ??
+    apiHost: https://api.deepseek.com/v1
+    timeout: 60
+    skills-dir:
+    skills-shell-dir:
+    rate-limit:
+      send-per-session-per-minute: 10
+      send-per-ip-per-minute: 20
+      upload-per-session-per-hour: 20
+    ai-model-draw:
+      provider: QWEN
+      model: wan2.2-t2i-flash
+      apiKey: sk-??
+      apiHost: https://dashscope.aliyuncs.com/api/v1/
+      timeout: 60
+    ai-model-pic-draw:
+      provider: QWEN
+      model: wan2.5-i2i-preview
+      apiKey: sk-??
+      apiHost: https://dashscope.aliyuncs.com/api/v1/
+      timeout: 60
+    ai-model-voice:
+      provider: ZHIPU
+      model: glm-tts
+      apiKey: sk-??
+      apiHost: https://open.bigmodel.cn/api/paas/v4
+      timeout: 60
+      voice: tongtong
+      speed: 1.0
+      volume: 0.0
+    ai-model-video:
+      provider: ZHIPU
+      model: cogvideox-3
+      apiKey: sk-??
+      apiHost: https://open.bigmodel.cn/api/paas/v4
+      timeout: 60
+      ffmpeg-path:
+      edge-tts-path:
+    ai-model-embed:
+      provider: QWEN
+      model: text-embedding-v1
+      apiKey: sk-??
+      apiHost: https://dashscope.aliyuncs.com/api/v1/services/
+      timeout: 60
+  ai-rag:
+    allow-sensitive-nodes: sql,code
+    embed-store:
+      host: 127.0.0.1
+      port: 5432
+      database: vector_db
+      user: postgres
+      password: postgres
+      table: embeddings
+    brave-search:
+      api-key: ??
+      endpoint: https://api.search.brave.com/res/v1/web/search
+      count: 10
+      timeout: 15
+  unicloud:
+    pushUrl:
+  firewall:
+    dataSourceSafe: false
+    lowCodeMode: dev
+    is-concurrent: true
+    enableLoginCaptcha: true
+    enableStrongPwd: false
+  signatureSecret: dd05f1c54d63749eda95f9fa6d49v442a
+  signUrls: /sys/dict/getDictItems/*,/sys/dict/loadDict/*,/sys/dict/loadDictOrderByValue/*,/sys/dict/loadDictItem/*,/sys/dict/loadTreeData,/sys/api/queryTableDictItemsByCode,/sys/api/queryFilterTableDictInfo,/sys/api/queryTableDictByKeys,/sys/api/translateDictFromTable,/sys/api/translateDictFromTableByKeys,/sys/sendChangePwdSms,/sys/user/sendChangePhoneSms,/sys/sms,/desform/api/sendVerifyCode
+  libre-office-home:
+  uploadType: local
+  path:
+    upload: /opt/upFiles
+    webapp: /opt/webapp
+  smsSendType: aliyun
+  xxljob:
+    enabled: false
+    adminAddresses: http://127.0.0.1:9080/xxl-job-admin
+    appname: ${spring.application.name}
+    accessToken: ''
+    address: 127.0.0.1:30007
+    ip: 127.0.0.1
+    port: 30007
+    logPath: logs/jeecg/job/jobhandler/
+    logRetentionDays: 30
+  redisson:
+    address: ${infra.redis.host}:${infra.redis.port}
+    password: ${infra.redis.password}
+    type: STANDALONE
+    enabled: true
+  baidu-api:
+    app-id: ??
+    api-key: ??
+    secret-key: ??
+
+cas:
+  prefixUrl: http://cas.example.org:8443/cas
+
+logging:
+  level:
+    org.springframework.context.support.PostProcessorRegistrationDelegate: error
+    org.jeecg.modules.system.mapper: info
+
+knife4j:
+  enable: true
+  production: false
+  basic:
+    enable: false
+    username: jeecg
+    password: jeecg1314
+
+justauth:
+  enabled: true
+  type:
+    GITHUB:
+      client-id: ??
+      client-secret: ??
+    WECHAT_ENTERPRISE:
+      client-id: ??
+      client-secret: ??
+      agent-id: ??
+    WECHAT_OPEN:
+      client-id: ??
+      client-secret: ??
+  cache:
+    type: default
+    prefix: 'demo::'
+    timeout: 1h

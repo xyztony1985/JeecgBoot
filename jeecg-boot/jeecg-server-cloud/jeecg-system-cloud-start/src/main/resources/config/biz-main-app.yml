@@ -1,0 +1,30 @@
+# 主应用业务配置：仅保留 xyztony1985 提交的覆盖项。
+# 其他内容都在 jeecg.yml；本地从 classpath 加载，dev/test 以同名 dataId 从 Nacos 加载。
+jeecg:
+  domainUrl:
+    api: http://8.134.187.111:13100/api
+  shiro:
+    excludeUrls: /test/jeecgDemo/demo3,/test/jeecgDemo/redisDemo/**,/bigscreen/category/**,/bigscreen/visual/**,/bigscreen/map/**,/jmreport/bigscreen2/**,/sys/file/view/**
+  login:
+    captcha: false
+
+logging:
+  level:
+    org.jeecg.common.system.query: debug
+
+justauth:
+  type:
+    GITHUB:
+      redirect-uri: ${jeecg.domainUrl.api}/sys/thirdLogin/github/callback
+    WECHAT_ENTERPRISE:
+      redirect-uri: ${jeecg.domainUrl.api}/sys/thirdLogin/wechat_enterprise/callback
+    DINGTALK_V2:
+      client-id: dingvn5rkhpgwpflpibk
+      client-secret: pU0T8V3wffxc7CsBJBhZOgPtGL7ObD8xHzmlPjTGD0Nqu3Yd97Km8phYEsp9Gb6c
+      redirect-uri: ${jeecg.domainUrl.api}/sys/thirdLogin/dingtalk_v2/callback
+    WECHAT_OPEN:
+      redirect-uri: ${jeecg.domainUrl.api}/sys/thirdLogin/wechat_open/callback
+    FEISHU:
+      client-id: cli_aa8ea538bab81cd5
+      client-secret: dimTQEVB55aunb4iEVSUhdabkqJEDal5
+      redirect-uri: ${jeecg.domainUrl.api}/sys/thirdLogin/feishu/callback

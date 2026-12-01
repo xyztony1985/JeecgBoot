@@ -1,0 +1,8 @@
+# 仅本地场景使用，不发布到 Nacos。
+# 作为最后一个 import 加载，用于覆盖 infra/jeecg/biz-main-app 中的环境相关值。
+jeecg:
+  xxljob:
+    enabled: false
+
+liteflow:
+  rule-source: config/liteflow.el.xml

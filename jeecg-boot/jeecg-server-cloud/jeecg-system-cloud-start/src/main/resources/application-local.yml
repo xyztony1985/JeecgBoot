@@ -1,0 +1,14 @@
+# 本地场景：MySQL/Redis 使用本机服务，不启用 Nacos；配置全部从 classpath 读取。
+spring:
+  cloud:
+    nacos:
+      config:
+        enabled: false
+      discovery:
+        enabled: false
+  config:
+    import:
+      - classpath:config/infra.yml
+      - classpath:config/jeecg.yml
+      - classpath:config/biz-main-app.yml
+      - classpath:config/local-override.yml

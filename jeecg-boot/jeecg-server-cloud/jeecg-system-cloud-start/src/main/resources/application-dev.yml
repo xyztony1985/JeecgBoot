@@ -1,0 +1,19 @@
+# 开发场景：共享 Nacos 配置；服务发现分组按开发机隔离。
+spring:
+  cloud:
+    nacos:
+      config:
+        enabled: true
+        server-addr: jeecg-boot-nacos:8848
+        group: DEFAULT_GROUP
+        namespace: ''
+      discovery:
+        enabled: true
+        server-addr: ${spring.cloud.nacos.config.server-addr}
+        group: auto_host_${COMPUTERNAME:${HOSTNAME:unknown}}
+        namespace: ${spring.cloud.nacos.config.namespace}
+  config:
+    import:
+      - nacos:infra.yml
+      - nacos:jeecg.yml
+      - optional:nacos:biz-main-app.yml
