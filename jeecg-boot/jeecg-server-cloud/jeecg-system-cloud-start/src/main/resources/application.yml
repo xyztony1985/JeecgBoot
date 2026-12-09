@@ -6,7 +6,7 @@ server:
 
 spring:
   application:
-    name: jeecg-system
+    name: main-api
   main:
     allow-bean-definition-overriding: true
   profiles:
