@@ -159,7 +159,7 @@ docs/scaffold-design.md  # 本方案文档
 | `application-local.yml` | 纯本地场景：关闭 Nacos，从 classpath 加载 `infra.yml`、`jeecg.yml`、`biz-main-app.yml`、`local-override.yml` |
 | `application-dev.yml` | 开发场景：共享 Nacos，服务发现分组按开发机主机名隔离 |
 | `application-test.yml` | 测试场景：共享 Nacos，服务发现分组固定 |
-| `config/infra.yml` | 基础设施连接参数 |
+| `config/infra.yml` | 基础设施连接参数基线：local 场景从 classpath 直接加载；dev/test 及线上各环境把本文件导入 Nacos，再按目标环境修改连接参数 |
 | `config/jeecg.yml` | Jeecg 官方框架配置，数据源与 Redis 引用 `infra.*` 插值 |
 | `config/biz-main-app.yml` | 主应用业务差异配置 |
 | `config/local-override.yml` | 本地专用覆盖，不上传 Nacos |
@@ -358,4 +358,5 @@ http://127.0.0.1:3100/api/doc.html
 - 2026-11-30：生成项目 `readme.md` 的启动命令显式关闭 Nacos 与 xxl-job，并改为单行以兼容 PowerShell；设计文档验证命令同步调整。
 - 2026-11-30：生成目录名调整：后端 `api/` 改为 `main-api/`，前端 `web/` 改为 `main-web/`，脚手架代码、生成文档与设计文档同步更新。
 - 2026-12-10：`cssz-boot/main-api` 配置结构同步为 `jeecg-system-cloud-start` 的分层结构；默认场景保持 `dev`；两处 Nacos 地址改为 `10.122.39.1:8848`；脚手架适配新结构，启动指引改为默认 dev、本地改用 local 场景；设计文档同步更新。
+- 2026-12-10：调整 `infra.yml` 顶部注释及文档描述，明确该文件是基础设施参数基线：local 从 classpath 加载，dev/test 及线上环境导入 Nacos 后按环境修改。
 - 2026-12-01：补充原生微服务启动工程场景化配置文档引用。

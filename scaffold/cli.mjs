@@ -398,7 +398,7 @@ java "-Dfile.encoding=utf-8" -jar target/${jarName} --spring.profiles.active=loc
 
 - Nacos 连接与各场景开关：\`main-api/src/main/resources/application-dev.yml\`、\`application-test.yml\`。
 - 主配置（端口、应用名、默认场景）：\`main-api/src/main/resources/application.yml\`。
-- 基础设施连接：\`main-api/src/main/resources/config/infra.yml\`（local 场景从 classpath 加载）。
+- 基础设施连接：\`main-api/src/main/resources/config/infra.yml\`（local 场景从 classpath 加载；dev/test 及线上环境把本文件导入 Nacos 后按环境修改）。
 - 公共基础包：\`com.cssz.boot:cssz-boot-base:${CSSZ_BASE_VERSION}\`，作为外部 Maven 依赖。
 - 启动类：\`main-api/src/main/java/org/jeecg/\`。
 - Jeecg 源码包名保持 \`org.jeecg\`，不提供包名替换；新增公司功能使用公司自己的包。

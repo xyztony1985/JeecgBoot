@@ -1,4 +1,5 @@
-# 本地场景基础设施连接参数：本机 MySQL 与 Redis。
+# 基础设施连接参数基线：local 场景从 classpath 直接加载本文件；
+# dev/test 及线上各环境把本文件导入 Nacos（dataId=infra.yml），再按目标环境修改其中的连接参数。
 infra:
   mysql:
     host: 127.0.0.1
