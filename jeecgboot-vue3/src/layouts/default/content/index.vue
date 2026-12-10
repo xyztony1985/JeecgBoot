@@ -11,7 +11,7 @@
   import { useRootSetting } from '/@/hooks/setting/useRootSetting';
   import { useTransitionSetting } from '/@/hooks/setting/useTransitionSetting';
   import { useContentViewHeight } from './useContentViewHeight';
-  // import registerApps from '/@/qiankun';
+  import registerApps from '/@/qiankun';
   import { useGlobSetting } from '/@/hooks/setting';
   export default defineComponent({
     name: 'LayoutContent',
@@ -25,11 +25,11 @@
       const qiankunDivId = ref('');
       useContentViewHeight();
 
-      // // 注册 qiankun
-      // if (openQiankun) {
-      //   qiankunDivId.value = registerApps?.containerId;
-      //   registerApps();
-      // }
+      // 注册 qiankun
+      if (openQiankun) {
+        qiankunDivId.value = registerApps?.containerId;
+        registerApps();
+      }
 
       return {
         prefixCls,
