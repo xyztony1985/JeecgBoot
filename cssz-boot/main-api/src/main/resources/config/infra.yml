@@ -1,8 +1,4 @@
-# ============================================
-# 基础设施配置
-# 脚手架生成项目时会写入实际连接参数
-# ============================================
-
+# 本地场景基础设施连接参数：本机 MySQL 与 Redis。
 infra:
   mysql:
     host: 127.0.0.1
@@ -18,7 +14,7 @@ infra:
     database: 0
 
   rabbitmq:
-    host: jeecg-boot-rabbitmq
+    host: 127.0.0.1
     port: 5672
     username: guest
     password: guest

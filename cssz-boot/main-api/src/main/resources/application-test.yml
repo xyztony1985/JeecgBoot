@@ -1,0 +1,19 @@
+# 测试场景：共享同一批 Nacos 配置；服务发现分组固定为配置中心分组。
+spring:
+  cloud:
+    nacos:
+      config:
+        enabled: true
+        server-addr: 10.122.39.1:8848
+        group: DEFAULT_GROUP
+        namespace: ''
+      discovery:
+        enabled: true
+        server-addr: ${spring.cloud.nacos.config.server-addr}
+        group: ${spring.cloud.nacos.config.group}
+        namespace: ${spring.cloud.nacos.config.namespace}
+  config:
+    import:
+      - nacos:infra.yml
+      - nacos:jeecg.yml
+      - optional:nacos:biz-main-app.yml

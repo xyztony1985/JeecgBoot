@@ -129,7 +129,7 @@ async function collectConfig(args, ask) {
   const redisPassword = '';
 
   const nacos = {
-    serverAddr: 'jeecg-boot-nacos:8848',
+    serverAddr: '10.122.39.1:8848',
     namespace: '',
     group: 'DEFAULT_GROUP',
     username: '',
@@ -265,16 +265,13 @@ async function transformApiContent(content, relPath, config) {
 
   if (normalized === 'src/main/resources/application.yml') {
     next = next
-      .replace(/name:\s*jeecg-system/, `name: ${config.projectKey}-system`)
+      .replace(/name:\s*main-api/, `name: ${config.projectKey}-system`)
       .replace(/port:\s*7001/, `port: ${config.backendPort}`)
-      .replace(/context-path:\s*\S+/, `context-path: ${config.contextPath || '/'}`)
-      .replace(/enabled:\s*false/g, 'enabled: true')
-      .replace(/@config\.server-addr@/g, config.nacos.serverAddr)
-      .replace(/@config\.group@/g, config.nacos.group)
-      .replace(/@config\.namespace@/g, config.nacos.namespace)
-      .replace(/@config\.username@/g, config.nacos.username)
-      .replace(/@config\.password@/g, config.nacos.password)
-      .replace(/@profile\.name@/g, 'dev');
+      .replace(/context-path:\s*\S+/, `context-path: ${config.contextPath || '/'}`);
+  }
+
+  if (['src/main/resources/application-dev.yml', 'src/main/resources/application-test.yml'].includes(normalized)) {
+    next = next.replace(/server-addr:\s*10\.122\.39\.1:8848/, `server-addr: ${config.nacos.serverAddr}`);
   }
 
   if (normalized === 'src/main/resources/config/infra.yml') {
@@ -386,15 +383,22 @@ function buildReadme(config) {
 \`\`\`bash
 cd main-api
 mvn clean package -DskipTests
-java "-Dfile.encoding=utf-8" -jar target/${jarName} --spring.cloud.nacos.config.enabled=false --spring.cloud.nacos.discovery.enabled=false --jeecg.xxljob.enabled=false
+java "-Dfile.encoding=utf-8" -jar target/${jarName}
 \`\`\`
 
-本地默认无 Nacos、xxl-job 服务，启动命令显式关闭两者。若 7001 端口被占用，可追加 \`--server.port=7002\` 换端口；命令写为单行以兼容 PowerShell。
+默认场景为 \`dev\`，使用线上 Nacos 与共享基础设施；多人协作时无需各自搭建依赖服务。若 7001 端口被占用，可追加 \`--server.port=7002\` 换端口；命令写为单行以兼容 PowerShell。
+
+本地独立开发（不依赖 Nacos，需本机 MySQL、Redis）时切换 \`local\` 场景：
+
+\`\`\`bash
+java "-Dfile.encoding=utf-8" -jar target/${jarName} --spring.profiles.active=local
+\`\`\`
 
 配置位置：
 
-- Nacos 连接与开关：\`main-api/src/main/resources/application.yml\`。
-- 开发环境数据库与 Redis：\`main-api/src/main/resources/config/infra.yml\`。
+- Nacos 连接与各场景开关：\`main-api/src/main/resources/application-dev.yml\`、\`application-test.yml\`。
+- 主配置（端口、应用名、默认场景）：\`main-api/src/main/resources/application.yml\`。
+- 基础设施连接：\`main-api/src/main/resources/config/infra.yml\`（local 场景从 classpath 加载）。
 - 公共基础包：\`com.cssz.boot:cssz-boot-base:${CSSZ_BASE_VERSION}\`，作为外部 Maven 依赖。
 - 启动类：\`main-api/src/main/java/org/jeecg/\`。
 - Jeecg 源码包名保持 \`org.jeecg\`，不提供包名替换；新增公司功能使用公司自己的包。
@@ -463,7 +467,7 @@ function buildAgents(config) {
 
 - 现象：单模块 API 编译时找不到 base-core、module、airag 等内部构件。原因：这些工程不再复制进项目。解决方式：先安装 \`cssz-boot-parent\` 与 \`cssz-boot-base\` 到本地 Maven 仓库或私服。
 - 现象：只展开 \`jeecg-system-biz\` 后缺少启动类。原因：启动骨架位于 \`cssz-boot/main-api\`。解决方式：生成时把其 \`src\` 合并进 \`main-api/src\`。
-- 现象：本地启动报 Nacos 占位符未替换。原因：骨架中的 \`@config.*@\` 由脚手架写入实际值。解决方式：生成后检查 \`application.yml\`，本地无 Nacos 时通过启动参数禁用。
+- 现象：本地启动连不上 Nacos 导致服务注册失败。原因：默认 \`dev\` 场景使用线上共享 Nacos \`10.122.39.1:8848\`。解决方式：本机独立开发时切换 \`local\` 场景，关闭 Nacos 并从 classpath 加载配置。
 - 现象：Spring Boot 4 启动时报找不到 \`MongoAutoConfiguration\`。原因：启动骨架引用了旧版自动配置类。解决方式：骨架启动类不再排除该自动配置，集成 MongoDB 时按需引入 starter。
 - 现象：启动时报 YAML mapping values are not allowed here，位置在 \`instanceId: AUTO\`。原因：\`application-dev.yml\` 中残留缩进错误的 Quartz 配置片段。解决方式：从启动骨架中删除该片段。
 `;

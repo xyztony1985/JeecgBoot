@@ -44,6 +44,7 @@
 | 生成策略 | 纯复制裁剪：复制源目录、合并启动骨架、替换少量文本 |
 | 后端结构 | `main-api/` 主体为 `jeecg-system-biz` 展开，不再保留 `jeecg-boot-base-core`、`jeecg-boot-module`、`jeecg-module-system`、`jeecg-server-cloud` 等子模块目录 |
 | 启动骨架 | 使用 `cssz-boot/main-api`，启用 Nacos、`jeecg-boot-starter-cloud` 与 Feign |
+| 配置结构 | `cssz-boot/main-api/src/main/resources` 与 `jeecg-system-cloud-start` 保持一致：按职责拆分 `infra.yml`/`jeecg.yml`/`biz-main-app.yml`，按场景拆分 `local`/`dev`/`test` profile；脚手架仅从 `cssz-boot/main-api` 读取配置 |
 | POM 方案 | 直接使用 `cssz-boot/main-api/pom.xml`，只改 `artifactId`、`name`、`description`，并移除本地 parent `relativePath` |
 | 公共基础包 | `com.cssz.boot:cssz-boot-base:2.0.0` 作为外部 Maven 依赖，源码不复制 |
 | db 目录 | `jeecg-boot/db/` 复制到生成项目外层 `db/`，与 `main-api/` 平行 |
@@ -96,7 +97,7 @@ pnpm create-main-app:help
 | 前端端口 | `3100` | `main-web/.env` |
 | MySQL | `127.0.0.1:3306/jeecg-boot`，`root/root` | `main-api/src/main/resources/config/infra.yml` |
 | Redis | `127.0.0.1:6379`，空密码 | `main-api/src/main/resources/config/infra.yml` |
-| Nacos | `jeecg-boot-nacos:8848`，`DEFAULT_GROUP` | `main-api/src/main/resources/application.yml` |
+| Nacos | `10.122.39.1:8848`，`DEFAULT_GROUP` | `main-api/src/main/resources/application-dev.yml`、`application-test.yml` |
 
 ## 5. 实现结构
 
@@ -150,18 +151,32 @@ docs/scaffold-design.md  # 本方案文档
 
 ### 6.3 配置文件处理
 
-| 配置项 | 生成结果 |
+配置骨架已与 `jeecg-boot/jeecg-server-cloud/jeecg-system-cloud-start` 对齐，按职责和场景拆分：
+
+| 文件 | 职责 |
 | --- | --- |
-| `spring.application.name` | `main-app-system` |
-| `server.port` | 固定 `7001` |
-| `server.servlet.context-path` | 固定 `/` |
-| `spring.cloud.nacos.config.enabled` | `true` |
-| `spring.cloud.nacos.discovery.enabled` | `true` |
-| `@config.server-addr@` | 输入的 Nacos 地址 |
-| `@config.group@` | 输入的 Nacos 分组 |
-| `@config.namespace@` | 输入的 Nacos 命名空间 |
-| `@config.username@` / `@config.password@` | 输入的 Nacos 身份 |
-| `@profile.name@` | `dev` |
+| `application.yml` | 端口、应用名、默认场景 |
+| `application-local.yml` | 纯本地场景：关闭 Nacos，从 classpath 加载 `infra.yml`、`jeecg.yml`、`biz-main-app.yml`、`local-override.yml` |
+| `application-dev.yml` | 开发场景：共享 Nacos，服务发现分组按开发机主机名隔离 |
+| `application-test.yml` | 测试场景：共享 Nacos，服务发现分组固定 |
+| `config/infra.yml` | 基础设施连接参数 |
+| `config/jeecg.yml` | Jeecg 官方框架配置，数据源与 Redis 引用 `infra.*` 插值 |
+| `config/biz-main-app.yml` | 主应用业务差异配置 |
+| `config/local-override.yml` | 本地专用覆盖，不上传 Nacos |
+| `config/liteflow.el.xml` | 本地占位流程规则 |
+| `jeecg/jeecg_config.properties`、`jeecg/jeecg_database.properties` | 代码生成器配置 |
+
+脚手架的文本替换：
+
+| 文件 | 替换内容 |
+| --- | --- |
+| `application.yml` | 应用名改为 `main-app-system`，端口改为固定 `7001`，context-path 改为 `/` |
+| `application-dev.yml`、`application-test.yml` | Nacos `server-addr` 固定为 `10.122.39.1:8848` |
+| `config/infra.yml` | 写入固定 MySQL、Redis 连接参数 |
+| `jeecg_database.properties` | 写入 JDBC URL、账号、密码、库名 |
+| `jeecg_config.properties` | `project_path` 改为 `.` |
+
+不再使用旧骨架的 `@config.*@` 占位符，也不再把 `enabled: false` 全局替换为 `true`：`local` 场景的 Nacos 关闭状态是刻意设计，必须保留。默认场景为 `dev`，使用线上共享基础设施。
 
 ### 6.4 不复制的工程
 
@@ -224,6 +239,7 @@ docs/scaffold-design.md  # 本方案文档
 - Maven groupId 保持 `org.jeecgframework.boot3`，不要随意替换框架 groupId。
 - Jeecg 源码包名保持 `org.jeecg`，脚手架不替换；新增公司功能使用公司自己的包，修改 Jeecg 功能直接在原代码中改。
 - 业务配置由 Nacos 管理，脚手架只写入 Nacos 连接参数和连接身份；本地验证可禁用 Nacos。
+- 原生 `jeecg-server-cloud/jeecg-system-cloud-start` 的 local/dev/test 场景配置见 `docs/microservice-config.md`；脚手架生成的主应用不使用该启动工程。
 - 生成过程是文件复制和文本转换，不保留源仓库 Git 历史。
 - 当前脚手架只生成主应用；子应用生成尚未实现，其结构和复用方式在后续迭代中确定。
 
@@ -249,13 +265,17 @@ node scaffold/cli.mjs --defaults
 mvn -f generated/main-app/main-api/pom.xml -DskipTests package
 ```
 
-本地运行验证（无 Nacos 环境时禁用 Nacos；如 7001 被占用可改端口）：
+本地运行验证（默认 `dev` 场景，使用线上共享基础设施；如 7001 被占用可改端口）：
 
 ```bash
-java "-Dfile.encoding=utf-8" -jar generated/main-app/main-api/target/main-app-api-2.0.0.jar --server.port=7002 --spring.cloud.nacos.config.enabled=false --spring.cloud.nacos.discovery.enabled=false --jeecg.xxljob.enabled=false
+java "-Dfile.encoding=utf-8" -jar generated/main-app/main-api/target/main-app-api-2.0.0.jar --server.port=7002
 ```
 
-命令写为单行以兼容 PowerShell；本地无 Nacos、xxl-job 时须显式关闭，否则服务注册失败会导致启动中止。
+命令写为单行以兼容 PowerShell。若需在本机独立开发且不依赖外部服务，使用 `local` 场景并确保本机 MySQL、Redis 已启动：
+
+```bash
+java "-Dfile.encoding=utf-8" -jar generated/main-app/main-api/target/main-app-api-2.0.0.jar --spring.profiles.active=local
+```
 
 访问：
 
@@ -285,10 +305,10 @@ http://127.0.0.1:3100/api/doc.html
 - `main-api/` 只有 `src/` 和 `pom.xml`，不再有子模块目录。
 - `main-api/pom.xml` 约 94 行，无 `<modules>`、无 `<packaging>pom</packaging>`，包含 `cssz-boot-base`、`jeecg-boot-starter-cloud` 与 `spring-boot-maven-plugin`。
 - 合入 `SystemApplication`，保留 `@EnableFeignClients`。
-- `application.yml` 中 Nacos enabled 为 `true`，占位符已替换为实际值。
+- `application.yml` 中默认场景为 `dev`，`application-dev.yml`、`application-test.yml` 的 Nacos 地址为 `10.122.39.1:8848`。
 - 默认输出目录为相对路径 `generated/main-app`，运行时按当前工作目录解析。
 - Jeecg 源码路径保持 `main-api/src/main/java/org/jeecg/`，未做包名替换。
-- MySQL、Redis 参数写入 `config/infra.yml`。
+- MySQL、Redis 参数写入 `config/infra.yml`，供 `local` 场景从 classpath 加载。
 - 打包成功，启动日志出现 `Started SystemApplication`，`doc.html` 与 `v3/api-docs` 返回 200。
 - `main-web/.env.development` 中 `VITE_USE_MOCK = false`，前端走真实后端代理。
 
@@ -307,7 +327,7 @@ http://127.0.0.1:3100/api/doc.html
 - 现象：输出目录输入 `aaa` 后，`web/package.json` 的 `name`、POM `artifactId`、Spring 应用名等随目录名变化。原因：应用标识由输出目录名推导，把文件放置位置和文件内容耦合。解决方式：应用标识固定为 `main-app`，输出目录只决定文件写到哪里，不参与任何文本替换。
 - 现象：在 PowerShell 执行生成的启动命令 `java -Dfile.encoding=utf-8 -jar ...` 报“找不到或无法加载主类 .encoding=utf-8”。原因：PowerShell 会把未加引号的 `-D...=...` 拆开，java 只收到 `.encoding=utf-8` 并当作主类名。解决方式：写成 `java "-Dfile.encoding=utf-8" -jar ...`；双引号在 bash 和 PowerShell 下都有效，脚手架生成的 readme 同步采用该写法。
 - 现象：端口占用等启动失败打印 `APPLICATION FAILED TO START` 后，进程不退出、仍持续刷 Nacos 重连日志。原因：`codegenerate-1.6.0.jar` 的 `CodeConfigProperties` 在静态初始化中 `new Thread(...).start()` 创建非守护的授权校验线程（先 sleep 20 天），main 线程结束后 JVM 仍被该线程挂住。解决方式：在骨架 `SystemApplication.main` 中 try-catch 启动异常并 `System.exit(1)`；第三方加密 jar 无法直接修改，用启动兜底覆盖所有启动失败场景。
-- 现象：按生成的 `readme.md` 裸命令启动，因 `jeecg-boot-nacos` 无法解析、`NacosServiceRegistry.register` 抛 `ErrCode:-401` 导致启动中止。原因：readme 只给了基础启动命令，没有关闭 Nacos 和 xxl-job，而本地环境没有这些服务。解决方式：readme 的启动命令显式追加 `--spring.cloud.nacos.config.enabled=false --spring.cloud.nacos.discovery.enabled=false --jeecg.xxljob.enabled=false`；命令写为单行以兼容 PowerShell 的续行差异。
+- 现象：按生成的 `readme.md` 裸命令启动，因 `jeecg-boot-nacos` 无法解析、`NacosServiceRegistry.register` 抛 `ErrCode:-401` 导致启动中止。原因：旧骨架把 Nacos 写死为 Docker 服务名，本地裸命令会尝试连不可达的 Nacos。解决方式：配置骨架改为按场景分 profile，默认 `dev` 使用固定地址 `10.122.39.1:8848` 的线上共享基础设施；本地独立开发改用 `local` 场景（关闭 Nacos、从 classpath 加载配置）；命令写为单行以兼容 PowerShell 的续行差异。
 - 现象：`cssz-boot/parent/pom.xml` 报 `'parent.relativePath' ... points at com.cssz.boot:build instead of org.jeecgframework.boot3:jeecg-boot-parent`。原因：Maven 默认从 `../pom.xml` 查找父工程，而该路径是聚合 POM `cssz-boot/pom.xml`（artifact `build`）。解决方式：在 `parent` 中声明空 `<relativePath/>`，从本地 Maven 仓库或私服解析 `jeecg-boot-parent:3.9.6`。
 
 ## 变更记录
@@ -337,3 +357,5 @@ http://127.0.0.1:3100/api/doc.html
 - 2026-11-30：骨架 `SystemApplication.main` 捕获启动异常并 `System.exit(1)`，解决 codegenerate 非守护线程导致启动失败后 JVM 不退出的问题。
 - 2026-11-30：生成项目 `readme.md` 的启动命令显式关闭 Nacos 与 xxl-job，并改为单行以兼容 PowerShell；设计文档验证命令同步调整。
 - 2026-11-30：生成目录名调整：后端 `api/` 改为 `main-api/`，前端 `web/` 改为 `main-web/`，脚手架代码、生成文档与设计文档同步更新。
+- 2026-12-10：`cssz-boot/main-api` 配置结构同步为 `jeecg-system-cloud-start` 的分层结构；默认场景保持 `dev`；两处 Nacos 地址改为 `10.122.39.1:8848`；脚手架适配新结构，启动指引改为默认 dev、本地改用 local 场景；设计文档同步更新。
+- 2026-12-01：补充原生微服务启动工程场景化配置文档引用。
